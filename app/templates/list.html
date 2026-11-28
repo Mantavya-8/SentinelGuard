@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}{{ page|title }} · SentinelGuard{% endblock %}{% block content %}
+<header class="page-head"><div><h1>{{ {'errors':'Parsing errors','audit':'Audit trail','sources':'Log sources'}.get(page,page|title) }}</h1>{% if request.args.get('live') == '1' %}<p>Refreshing every 30 seconds</p>{% endif %}</div></header>
+<section class="panel"><form method="get" class="inline filter">
+{% if request.args.get('live') == '1' %}<input type="hidden" name="live" value="1">{% endif %}{{ f.input('q','Search',q) }}
+{{ f.select('sort',['newest','oldest'],sort) }}
+{% if page in ['events','alerts','incidents'] %}{{ f.select('hours',['',1,24,168,720,8760],hours,'Lookback (hours)') }}{% endif %}
+{% if 'severity' in fields %}{{ f.select('severity',['','critical','high','medium','low'],severity) }}{% endif %}
+{% if 'status' in fields %}{{ f.input('status','Exact status',status) }}{% endif %}<button>Filter</button></form>
+{{ f.table(rows,fields,page if page in ['events','alerts','incidents','assets'] else '') }}
+<div class="pagination">{% if index > 1 %}<a href="?page={{ index-1 }}&amp;q={{ q|urlencode }}&amp;hours={{ hours }}&amp;sort={{ sort }}&amp;severity={{ severity }}&amp;status={{ status|urlencode }}&amp;live={{ request.args.get('live','') }}">Previous</a>{% endif %}<span>Page {{ index }}</span>
+{% if more %}<a href="?page={{ index+1 }}&amp;q={{ q|urlencode }}&amp;hours={{ hours }}&amp;sort={{ sort }}&amp;severity={{ severity }}&amp;status={{ status|urlencode }}&amp;live={{ request.args.get('live','') }}">Next</a>{% endif %}</div></section>
+{% if g.user.role == 'admin' and page in ['sources','users','assets'] %}
+<section class="panel"><h2>{{ {'sources':'Save a source','users':'Create user or reset access','assets':'Save an asset'}[page] }}</h2>
+<form class="inline" method="post" action="{{ url_for('ops.asset') if page == 'assets' else url_for('ops.manage',kind=page) }}">{{ f.csrf() }}
+{% if page == 'assets' %}{{ f.input('hostname',required=true) }}{{ f.input('ip','IP address') }}{{ f.input('os','Operating system') }}{{ f.input('owner') }}{{ f.input('type') }}{{ f.input('tags') }}{{ f.select('criticality',[1,2,3,4,5],1) }}
+{% else %}{{ f.input('name',required=true) }}{% endif %}
+{% if page == 'users' %}{{ f.select('role',['viewer','analyst','admin']) }}{{ f.input('password','New password (12+ characters)',type='password',required=true) }}
+{% else %}{% if page == 'sources' %}{{ f.select('kind',['jsonl','csv','xml','linux','web','text'],'jsonl','Format') }}{{ f.input('path','Absolute path for monitoring') }}{% endif %}{{ f.select('enabled',['1','0'],'1','Enabled (1 = yes)') }}{% endif %}<button>Save</button></form></section>
+{% endif %}
+{% if page == 'reports' and g.user.role != 'viewer' %}<section class="panel"><h2>Generate report</h2><form class="inline" method="post" action="{{ url_for('ops.report') }}">{{ f.csrf() }}{{ f.select('kind',['Daily SOC summary','Weekly security summary','Incident investigation','Threat detection','Asset risk','ATT&CK coverage','Executive summary','Technical analyst']) }}{{ f.select('format',['pdf','csv','json']) }}{{ f.input('id','Incident ID (for case reports)',type='number') }}<button>Download</button></form></section>{% endif %}
+{% if page == 'notifications' and g.user.role != 'viewer' %}<section class="panel"><h2>Acknowledge a notification</h2><form class="inline" method="post" action="{{ url_for('ops.acknowledge') }}">{{ f.csrf() }}{{ f.input('id','Notification ID',type='number',required=true) }}<button>Acknowledge</button></form></section>{% endif %}
+{% if page == 'intelligence' %}{% include 'intelligence.html' %}{% endif %}
+{% if page == 'alerts' and g.user.role != 'viewer' %}<section class="panel"><h2>Bulk status update</h2><form class="inline" method="post" action="{{ url_for('ops.bulk_alerts') }}">{{ f.csrf() }}{{ f.input('ids','Alert IDs, separated by commas',required=true) }}{{ f.select('status',['New','Investigating','Acknowledged','Resolved','False positive']) }}<button>Update alerts</button></form></section>{% endif %}
+{% endblock %}

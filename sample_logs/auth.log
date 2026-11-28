@@ -1,0 +1,6 @@
+Oct 12 03:12:13 synthetic-ssh sshd[99]: Failed password for invalid user demo from 192.0.2.4 port 4321 ssh2
+Oct 12 03:12:14 synthetic-ssh sshd[99]: Failed password for invalid user demo from 192.0.2.4 port 4321 ssh2
+Oct 12 03:12:15 synthetic-ssh sshd[99]: Failed password for invalid user demo from 192.0.2.4 port 4321 ssh2
+Oct 12 03:12:16 synthetic-ssh sshd[99]: Failed password for invalid user demo from 192.0.2.4 port 4321 ssh2
+Oct 12 03:12:17 synthetic-ssh sshd[99]: Failed password for invalid user demo from 192.0.2.4 port 4321 ssh2
+Oct 12 03:12:18 synthetic-ssh sshd[99]: Accepted publickey for demo from 192.0.2.4 port 4321 ssh2

@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block content %}
+<header class="page-head"><div><a href="{{ url_for('web.listing',page=kind) }}">Back to {{ kind }}</a><h1>{{ values.get('title') or values.get('hostname') or kind|title ~ ' #' ~ item }}</h1></div></header>
+<section class="panel"><dl>{% for key,value in values.items() %}<dt>{{ key|replace('_',' ')|title }}</dt><dd>{% if value is number and (key in ['ts','created','ingested','closed'] or key.endswith('_seen')) %}{{ value|utc }}{% else %}{{ value if value is not none else '—' }}{% endif %}</dd>{% endfor %}</dl></section>
+{% if kind == 'events' and g.user.role != 'viewer' %}<p><a href="{{ url_for('ops.raw_evidence',item=item) }}">Download source evidence</a></p>{% endif %}
+{% if kind != 'events' %}<section class="panel"><h2>Related {{ 'alerts' if kind == 'incidents' else 'events' }}</h2>
+{{ f.table(related, ['id','title','severity','status'] if kind == 'incidents' else ['id','ts','message'],'alerts' if kind == 'incidents' else 'events') }}</section>{% endif %}
+{% if kind == 'assets' %}<section class="panel"><h2>Vulnerability findings</h2>{{ f.table(findings,['title','cve','cvss','scanned','service','remediation']) }}</section>{% endif %}
+{% if statuses %}<section class="panel"><h2>Investigation timeline</h2>{{ f.table(timeline,['ts','actor','note']) }}</section>
+{% if g.user.role != 'viewer' %}<section class="panel"><h2>Update {{ 'alert' if kind == 'alerts' else 'incident' }}</h2><form method="post" action="{{ url_for('ops.case_action',kind=kind) }}">{{ f.csrf() }}
+<input type="hidden" name="id" value="{{ item }}"><div class="inline">{{ f.select('status',statuses,values.status) }}{{ f.input('analyst','Assigned analyst',values.analyst) }}
+{% if kind == 'alerts' %}{{ f.input('suppress','Suppress for hours (0 clears)',type='number') }}{{ f.select('playbook',['authentication','PowerShell','indicator','web','privilege']) }}{% endif %}</div>
+<label>Analyst note<textarea name="note" maxlength="3000"></textarea></label>
+{% if kind == 'incidents' %}<label>Resolution summary<textarea name="resolution" maxlength="3000">{{ values.resolution or '' }}</textarea></label>{% endif %}
+<button name="action" value="save">Save update</button>{% if kind == 'alerts' and not values.incident_id %}<button name="action" value="create" class="secondary">Create incident</button><div class="inline">{{ f.input('target','Existing incident ID',type='number') }}<button name="action" value="link" class="secondary">Link to incident</button></div>{% endif %}</form></section>{% endif %}{% endif %}
+{% endblock %}

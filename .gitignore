@@ -1,0 +1,11 @@
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/
+.deps/
+.mcp-deps/
+instance/
+.env
+dist/
+*.sqlite*
+.bandit-local.json

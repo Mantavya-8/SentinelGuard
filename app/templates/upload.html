@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block content %}<h1>Import logs</h1><section class="panel"><form method="post" enctype="multipart/form-data">{{ f.csrf() }}
+{{ f.input('name','Source name',required=true) }}{{ f.select('kind',formats) }}{{ f.input('log','Log file',type='file',required=true) }}<p>Uploads are limited to {{ max_mib }} MiB. Choose JSONL for one JSON object per line.</p><button>Import logs</button></form></section>{% endblock %}

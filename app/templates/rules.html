@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block content %}<h1>Detection rules</h1><p>{{ active|length }} enabled · {{ rules|length }} available</p>
+{% for id,rule in rules.items() %}<details class="panel"><summary><span class="severity {{ rule.severity }}">{{ rule.severity }}</span> {{ rule.title }} <small>{{ id }} · v{{ rule.version }} · {{ 'Enabled' if id in active else 'Disabled' }}</small></summary>
+<p>Telemetry: {{ rule.source }}. {{ rule.false_positive }}</p>
+<p>Threshold {{ rule.threshold }} within {{ rule.window }}s · Group {{ rule.group }} · Confidence {{ rule.confidence }}%</p>
+{% if g.user.role == 'admin' %}<form method="post" action="{{ url_for('ops.rule_action',rule_id=id) }}">{{ f.csrf() }}<label>Rule JSON<textarea name="body" rows="12">{{ rule|tojson(indent=2) }}</textarea></label>
+<label>Sample JSON event<textarea name="sample" rows="3">{}</textarea></label><button name="action" value="test">Test predicate</button>
+<button name="action" value="save" class="secondary">Save new version</button><button name="action" value="{{ 'disable' if id in active else 'enable' }}" class="secondary">{{ 'Disable' if id in active else 'Enable' }}</button></form>{% endif %}</details>{% endfor %}{% endblock %}

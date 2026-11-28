@@ -1,0 +1,18 @@
+{% import "forms.html" as f with context %}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}SentinelGuard{% endblock %}</title><link href="{{ url_for('static',filename='style.css') }}" rel="stylesheet">
+{% if request.args.get('live') == '1' %}<meta http-equiv="refresh" content="30">{% endif %}</head>
+<body><div class="shell {% if not g.user %}signed-out{% endif %}">{% if g.user %}
+<aside><a class="brand" href="{{ url_for('web.dashboard') }}"><span aria-hidden="true">SG</span> SentinelGuard</a>
+<nav aria-label="Main navigation"><p>Operations</p><a href="{{ url_for('web.dashboard') }}">Overview</a>
+<a href="{{ url_for('web.listing',page='events') }}">Event explorer</a>
+<a href="{{ url_for('web.listing',page='events',live=1,hours=1) }}">Live events</a>
+{% for page in ['alerts','incidents','assets','notifications','reports','intelligence'] %}
+<a href="{{ url_for('web.listing',page=page) }}">{{ page|title }}</a>{% endfor %}
+<p>Detection</p><a href="{{ url_for('web.rule_list') }}">Rules</a><a href="{{ url_for('web.coverage') }}">ATT&CK coverage</a>
+{% if g.user.role in ['admin','analyst'] %}<a href="{{ url_for('ops.upload') }}">Import logs</a>{% endif %}
+{% if g.user.role == 'admin' %}<p>Administration</p>{% for page in ['sources','errors','users','audit'] %}<a href="{{ url_for('web.listing',page=page) }}">{{ {'errors':'Parsing errors','audit':'Audit trail','sources':'Log sources'}.get(page,page|title) }}</a>{% endfor %}{% endif %}
+<p>System</p><a href="{{ url_for('web.health') }}">System health</a><a href="{{ url_for('web.help_page') }}">Help</a></nav>
+<form method="post" action="{{ url_for('web.logout') }}">{{ f.csrf() }}<small>{{ g.user.name }} · {{ g.user.role }}</small><button type="submit" class="secondary">Sign out</button></form>
+</aside>{% endif %}
+<main id="main">{% for item in get_flashed_messages() %}<p class="notice" role="status">{{ item }}</p>{% endfor %}{% block content %}{% endblock %}</main></div></body></html>

@@ -1,0 +1,20 @@
+name: SentinelGuard CI
+on: [push, pull_request]
+jobs:
+  verify:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        python: ['3.11', '3.14']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install --upgrade "pip>=26.2"
+      - run: python -m pip install -r requirements-dev.txt -r requirements-hermes.txt
+      - run: python -m pytest -q
+      - run: python -m ruff check .
+      - run: python -m bandit -r app integrations
+      - run: python -m pip_audit -r requirements.txt -r requirements-hermes.txt

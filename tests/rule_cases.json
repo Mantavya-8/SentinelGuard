@@ -1,0 +1,229 @@
+[
+  [
+    "windows-failures",
+    {
+      "event_code": "4625"
+    }
+  ],
+  [
+    "ssh-failures",
+    {
+      "channel": "ssh",
+      "category": "auth",
+      "action": "login",
+      "outcome": "failure"
+    }
+  ],
+  [
+    "password-spray",
+    {
+      "category": "auth",
+      "action": "login",
+      "outcome": "failure",
+      "ts": 0
+    }
+  ],
+  [
+    "night-login",
+    {
+      "category": "auth",
+      "action": "login",
+      "outcome": "success",
+      "ts": 0
+    }
+  ],
+  [
+    "privileged-login",
+    {
+      "category": "auth",
+      "action": "login",
+      "outcome": "success",
+      "ts": 0,
+      "username": "root"
+    }
+  ],
+  [
+    "win-log-clear",
+    {
+      "event_code": "1102"
+    }
+  ],
+  [
+    "win-account-create",
+    {
+      "event_code": "4720"
+    }
+  ],
+  [
+    "win-account-delete",
+    {
+      "event_code": "4726"
+    }
+  ],
+  [
+    "win-global-group",
+    {
+      "event_code": "4728"
+    }
+  ],
+  [
+    "win-local-group",
+    {
+      "event_code": "4732"
+    }
+  ],
+  [
+    "win-task",
+    {
+      "event_code": "4698"
+    }
+  ],
+  [
+    "win-task-update",
+    {
+      "event_code": "4702"
+    }
+  ],
+  [
+    "win-service-system",
+    {
+      "event_code": "7045"
+    }
+  ],
+  [
+    "win-service-security",
+    {
+      "event_code": "4697"
+    }
+  ],
+  [
+    "win-audit-policy",
+    {
+      "event_code": "4719"
+    }
+  ],
+  [
+    "win-powershell",
+    {
+      "message": "Synthetic -enc marker",
+      "event_code": 4104
+    }
+  ],
+  [
+    "win-script-host",
+    {
+      "process": "C:\\Windows\\cscript.exe",
+      "event_code": 4688
+    }
+  ],
+  [
+    "win-account-lock",
+    {
+      "event_code": "4740"
+    }
+  ],
+  [
+    "win-password-reset",
+    {
+      "event_code": "4724"
+    }
+  ],
+  [
+    "win-time-change",
+    {
+      "event_code": "4616"
+    }
+  ],
+  [
+    "win-log-shutdown",
+    {
+      "event_code": "1100"
+    }
+  ],
+  [
+    "linux-sudo",
+    {
+      "category": "linux",
+      "action": "sudo",
+      "outcome": "success"
+    }
+  ],
+  [
+    "linux-sudo-fail",
+    {
+      "category": "linux",
+      "action": "sudo",
+      "outcome": "failure"
+    }
+  ],
+  [
+    "linux-account",
+    {
+      "category": "linux",
+      "action": "account_change"
+    }
+  ],
+  [
+    "web-sql",
+    {
+      "category": "web",
+      "action": "http_request",
+      "message": "synthetic UNION SELECT marker"
+    }
+  ],
+  [
+    "web-script",
+    {
+      "category": "web",
+      "action": "http_request",
+      "message": "synthetic <script marker"
+    }
+  ],
+  [
+    "web-traversal",
+    {
+      "category": "web",
+      "action": "http_request",
+      "message": "synthetic ../ marker"
+    }
+  ],
+  [
+    "web-method",
+    {
+      "category": "web",
+      "action": "http_request",
+      "method": "TRACE"
+    }
+  ],
+  [
+    "web-unauthorized",
+    {
+      "category": "web",
+      "action": "http_request",
+      "event_code": "401"
+    }
+  ],
+  [
+    "web-server-errors",
+    {
+      "category": "web",
+      "action": "http_request",
+      "event_code": "503"
+    }
+  ],
+  [
+    "web-sensitive",
+    {
+      "category": "web",
+      "action": "http_request",
+      "target": "/.env"
+    }
+  ],
+  [
+    "network-denies",
+    {
+      "category": "firewall",
+      "action": "deny"
+    }
+  ]
+]
