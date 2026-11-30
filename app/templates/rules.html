@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% block content %}<h1>Detection rules</h1><p>{{ active|length }} enabled · {{ rules|length }} available</p>
+{% extends "base.html" %}{% block content %}<header class="page-head"><div><div class="eyebrow">Detection</div><h1>Detection rules</h1><p>{{ active|length }} enabled · {{ rules|length }} available</p></div><label class="js-only rule-search">Find a rule<input id="rule-search" type="search"></label></header><p id="no-rules" hidden>No rules match your search.</p>
 {% for id,rule in rules.items() %}<details class="panel"><summary><span class="severity {{ rule.severity }}">{{ rule.severity }}</span> {{ rule.title }} <small>{{ id }} · v{{ rule.version }} · {{ 'Enabled' if id in active else 'Disabled' }}</small></summary>
 <p>Telemetry: {{ rule.source }}. {{ rule.false_positive }}</p>
 <p>Threshold {{ rule.threshold }} within {{ rule.window }}s · Group {{ rule.group }} · Confidence {{ rule.confidence }}%</p>

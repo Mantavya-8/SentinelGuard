@@ -8,7 +8,7 @@ Release candidate label: **0.1.0.dev0**. The core ingestion-to-report workflow i
 | 2. Collection | Streaming import, database parse errors, file checkpoints and rotation, token-authenticated API, optional localhost UDP, Windows channel/EVTX export script | Native Windows channels and EVTX samples were not exercised; channel export samples latest records |
 | 3. Detection | 32 YAML rules with ingestion tests, matching exceptions, regex timeout, admin enablement and edits | Editor revises bundled rules; only current definition is retained in the rule store |
 | 4. Correlation and alerts | Thresholds, distinct-account spray matching, failure-to-success sequence, suppression, evidence, timeline and bulk state changes | Generic multi-stage rule authoring and standalone alert exports remain pending |
-| 5. Dashboard | UTC lookback ranges, filters, pagination, refresh, real aggregates and storage health | Local CSS and meter charts instead of Bootstrap and Chart.js |
+| 5. Dashboard | UTC lookback ranges, filters, pagination, refresh, real aggregates and storage health | Local CSS, SVG telemetry chart and native severity bars |
 | 6. Incidents and assets | Lifecycle, analyst assignment, case linking, playbooks, findings and asset risk | Each asset has one configured primary IP; case updates are user-driven |
 | 7. Intelligence and ATT&CK | Local IOC matching, opt-in provider lookups, response cache and curated ATT&CK v20.1 mappings | Live provider calls and automated retry/backoff remain unverified or pending |
 | 8. Reporting and notifications | PDF, CSV and JSON report types; in-app alerts, opt-in SMTP/webhook dispatch, delivery retries | External delivery verified through mocks; no per-user preferences or test-send page |

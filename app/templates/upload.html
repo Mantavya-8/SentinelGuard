@@ -1,2 +1,4 @@
-{% extends "base.html" %}{% block content %}<h1>Import logs</h1><section class="panel"><form method="post" enctype="multipart/form-data">{{ f.csrf() }}
-{{ f.input('name','Source name',required=true) }}{{ f.select('kind',formats) }}{{ f.input('log','Log file',type='file',required=true) }}<p>Uploads are limited to {{ max_mib }} MiB. Choose JSONL for one JSON object per line.</p><button>Import logs</button></form></section>{% endblock %}
+{% extends "base.html" %}{% block content %}
+<header class="page-head"><div><div class="eyebrow">Detection</div><h1>Import logs</h1><p>Normalize a local file and check its records against enabled rules.</p></div></header>
+<section class="panel form-panel"><h2>Log file</h2><form method="post" enctype="multipart/form-data">{{ f.csrf() }}<div class="field-grid">{{ f.input('name','Source name',required=true) }}{{ f.select('kind',formats,label='Format') }}</div>
+{{ f.input('log','Choose file',type='file',required=true) }}<p>Upload limit {{ max_mib }} MiB. For JSONL, use one JSON object per line.</p><button>{{ icon('upload') }} Import logs</button></form></section>{% endblock %}

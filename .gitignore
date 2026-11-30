@@ -9,3 +9,7 @@ instance/
 dist/
 *.sqlite*
 .bandit-local.json
+/Logs Files/
+/*-export.jsonl
+/demo_pack/*.jsonl
+/demo_pack/*.log

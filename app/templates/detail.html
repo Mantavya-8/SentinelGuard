@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block content %}
-<header class="page-head"><div><a href="{{ url_for('web.listing',page=kind) }}">Back to {{ kind }}</a><h1>{{ values.get('title') or values.get('hostname') or kind|title ~ ' #' ~ item }}</h1></div></header>
-<section class="panel"><dl>{% for key,value in values.items() %}<dt>{{ key|replace('_',' ')|title }}</dt><dd>{% if value is number and (key in ['ts','created','ingested','closed'] or key.endswith('_seen')) %}{{ value|utc }}{% else %}{{ value if value is not none else '—' }}{% endif %}</dd>{% endfor %}</dl></section>
+<header class="page-head"><div><div class="eyebrow">Investigation</div><a href="{{ url_for('web.listing',page=kind) }}">Back to {{ kind }}</a><h1>{{ values.get('title') or values.get('hostname') or kind|title ~ ' #' ~ item }}</h1></div></header>
+<section class="panel"><h2>Record details</h2><dl>{% for key,value in values.items() %}<dt>{{ key|replace('_',' ')|title }}</dt><dd>{% if value is number and (key in ['ts','created','ingested','closed'] or key.endswith('_seen')) %}{{ value|utc }}{% else %}{{ value if value is not none else '—' }}{% endif %}</dd>{% endfor %}</dl></section>
 {% if kind == 'events' and g.user.role != 'viewer' %}<p><a href="{{ url_for('ops.raw_evidence',item=item) }}">Download source evidence</a></p>{% endif %}
 {% if kind != 'events' %}<section class="panel"><h2>Related {{ 'alerts' if kind == 'incidents' else 'events' }}</h2>
 {{ f.table(related, ['id','title','severity','status'] if kind == 'incidents' else ['id','ts','message'],'alerts' if kind == 'incidents' else 'events') }}</section>{% endif %}

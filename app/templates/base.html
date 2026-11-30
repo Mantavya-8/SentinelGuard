@@ -1,18 +1,39 @@
-{% import "forms.html" as f with context %}
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{% block title %}SentinelGuard{% endblock %}</title><link href="{{ url_for('static',filename='style.css') }}" rel="stylesheet">
-{% if request.args.get('live') == '1' %}<meta http-equiv="refresh" content="30">{% endif %}</head>
-<body><div class="shell {% if not g.user %}signed-out{% endif %}">{% if g.user %}
-<aside><a class="brand" href="{{ url_for('web.dashboard') }}"><span aria-hidden="true">SG</span> SentinelGuard</a>
-<nav aria-label="Main navigation"><p>Operations</p><a href="{{ url_for('web.dashboard') }}">Overview</a>
-<a href="{{ url_for('web.listing',page='events') }}">Event explorer</a>
-<a href="{{ url_for('web.listing',page='events',live=1,hours=1) }}">Live events</a>
-{% for page in ['alerts','incidents','assets','notifications','reports','intelligence'] %}
-<a href="{{ url_for('web.listing',page=page) }}">{{ page|title }}</a>{% endfor %}
-<p>Detection</p><a href="{{ url_for('web.rule_list') }}">Rules</a><a href="{{ url_for('web.coverage') }}">ATT&CK coverage</a>
-{% if g.user.role in ['admin','analyst'] %}<a href="{{ url_for('ops.upload') }}">Import logs</a>{% endif %}
-{% if g.user.role == 'admin' %}<p>Administration</p>{% for page in ['sources','errors','users','audit'] %}<a href="{{ url_for('web.listing',page=page) }}">{{ {'errors':'Parsing errors','audit':'Audit trail','sources':'Log sources'}.get(page,page|title) }}</a>{% endfor %}{% endif %}
-<p>System</p><a href="{{ url_for('web.health') }}">System health</a><a href="{{ url_for('web.help_page') }}">Help</a></nav>
-<form method="post" action="{{ url_for('web.logout') }}">{{ f.csrf() }}<small>{{ g.user.name }} · {{ g.user.role }}</small><button type="submit" class="secondary">Sign out</button></form>
-</aside>{% endif %}
-<main id="main">{% for item in get_flashed_messages() %}<p class="notice" role="status">{{ item }}</p>{% endfor %}{% block content %}{% endblock %}</main></div></body></html>
+{% import 'forms.html' as f with context %}
+{% from 'icons.html' import icon %}
+{% set names = {'alerts':'Alerts','incidents':'Incidents','assets':'Asset inventory','events':'Event explorer','notifications':'Notifications','reports':'Reports','intelligence':'Threat intelligence','errors':'Parsing errors','sources':'Log sources','audit':'Audit trail','users':'User management'} %}
+{% set live = request.args.get('live') == '1' %}
+{% set current = ('Live events' if page == 'events' and live else names.get(page)) if page is defined else {'web.dashboard':'Overview','web.rule_list':'Detection rules','web.coverage':'ATT&CK coverage','web.health':'System health','web.help_page':'Help','ops.upload':'Import logs','integrations.netguard':'NetGuard import','web.detail':names.get(kind,'Details')}.get(request.endpoint,'Sign in') %}
+{% macro nav(label, glyph, href) %}
+<a class="nav-item" href="{{ href }}" {% if current == label %}aria-current="page"{% endif %}>{{ icon(glyph) }}<span>{{ label }}</span></a>
+{% endmacro %}
+{% macro brand() %}<span class="brandmark">{{ icon('shield-check') }}</span><span>Sentinel<b>Guard</b></span>{% endmacro %}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}{{ current }} · SentinelGuard{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}"><script defer src="{{ url_for('static',filename='workspace.js') }}"></script>
+{% if live %}<meta http-equiv="refresh" content="30">{% endif %}</head>
+<body><a class="skip" href="#main">Skip to content</a><div class="shell {% if not g.user %}signed-out{% endif %}">
+{% if g.user %}
+<aside id="sidebar"><a class="brand" href="{{ url_for('web.dashboard') }}">{{ brand() }}</a>
+<nav aria-label="Main navigation"><h2>Workspace</h2>
+{{ nav('Overview','layout-dashboard',url_for('web.dashboard')) }}
+{{ nav('Event explorer','list-filter',url_for('web.listing',page='events')) }}
+{{ nav('Live events','radio',url_for('web.listing',page='events',live=1,hours=1)) }}
+{% for key,glyph in [('alerts','bell-ring'),('incidents','layers'),('assets','server'),('reports','file-text')] %}{{ nav(names[key],glyph,url_for('web.listing',page=key)) }}{% endfor %}
+<h2>Detection</h2>
+{{ nav('Detection rules','workflow',url_for('web.rule_list')) }}
+{{ nav('ATT&CK coverage','grid-2x2',url_for('web.coverage')) }}
+{{ nav(names.intelligence,'radar',url_for('web.listing',page='intelligence')) }}
+{% if g.user.role != 'viewer' %}{{ nav('Import logs','upload',url_for('ops.upload')) }}{% endif %}
+{% if g.user.role == 'admin' %}<h2>Administration</h2>
+{% for key,glyph in [('sources','database'),('errors','circle-alert'),('users','users'),('audit','history')] %}{{ nav(names[key],glyph,url_for('web.listing',page=key)) }}{% endfor %}
+{{ nav('NetGuard import','network',url_for('integrations.netguard')) }}{% endif %}
+<h2>System</h2>{{ nav('Notifications','bell',url_for('web.listing',page='notifications')) }}{{ nav('System health','activity',url_for('web.health')) }}{{ nav('Help','circle-help',url_for('web.help_page')) }}
+</nav><div class="account"><span class="avatar">{{ g.user.name[:1]|upper }}</span><span><strong>{{ g.user.name }}</strong><small>{{ g.user.role|title }}</small></span><form action="{{ url_for('web.logout') }}" method="post">{{ f.csrf() }}<button class="icon-button" title="Sign out" aria-label="Sign out">{{ icon('log-out') }}</button></form></div></aside>
+<div class="workspace"><header class="topbar"><button class="icon-button mobile-menu js-only" aria-controls="sidebar" aria-expanded="false" aria-label="Toggle navigation">{{ icon('menu') }}</button><div class="crumb">Workspace <span>/</span> <strong>{{ current }}</strong></div>
+<button class="quick js-only" id="open-search" aria-label="Find a page">{{ icon('search') }}<span>Find a page</span><kbd>Ctrl K</kbd></button><a class="icon-button" aria-label="Notifications" href="{{ url_for('web.listing',page='notifications') }}">{{ icon('bell') }}</a></header>
+<dialog id="jump"><div class="dialog-head"><h2>Find a page</h2><button class="icon-button" aria-label="Close search" data-close>{{ icon('x') }}</button></div><label>Page name<input type="search" autocomplete="off" id="page-query"></label><div id="page-results"></div></dialog>
+{% endif %}
+<main id="main" tabindex="-1">
+{% for item in get_flashed_messages() %}<div class="notice" role="status">{{ icon('circle-check') }}<span>{{ item }}</span><button class="icon-button js-only" aria-label="Dismiss notification" data-dismiss>{{ icon('x') }}</button></div>{% endfor %}
+{% block content %}{% endblock %}</main>{% if g.user %}</div>{% endif %}</div></body></html>

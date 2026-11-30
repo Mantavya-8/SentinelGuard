@@ -52,7 +52,7 @@ flowchart LR
 
 Set deployment variables in the process environment before starting the CLI or Waitress. See [.env.example](.env.example). A distinct instance directory separates demonstration data from real telemetry. Set the signing key explicitly when operating multiple processes during initial provisioning. Waitress listens on loopback only. Enable secure cookies when serving over HTTPS.
 
-Synthetic data and the complete walkthrough are available in [Demo walkthrough](docs/DEMO_WALKTHROUGH.md). To capture a screenshot, seed a demo instance and open the SOC overview at a desktop viewport. The dashboard uses locally hosted CSS and native meter charts.
+Synthetic data and the complete walkthrough are available in [Demo walkthrough](docs/DEMO_WALKTHROUGH.md). To capture a screenshot, seed a demo instance and open the SOC overview at a desktop viewport. The dashboard uses a locally hosted Lucide sprite, an interactive SVG event timeline and severity bars linked to filtered alerts. Use Ctrl+K to find an accessible workspace page.
 
 ## Development and verification
 

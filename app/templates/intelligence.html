@@ -1,4 +1,4 @@
-{% if g.user.role != 'viewer' %}<section class="panel"><h2>Look up an indicator</h2><form method="post" action="{{ url_for('integrations.intel') }}" class="inline">{{ f.csrf() }}
+{% if g.user.role != 'viewer' %}<section class="panel"><h2>Look up an indicator</h2><form method="post" data-lookup action="{{ url_for('integrations.intel') }}" class="inline">{{ f.csrf() }}
 {{ f.input('indicator','IP, domain, SHA-256 or CVE',required=true) }}{{ f.select('provider',['local','abuseipdb','virustotal','nvd']) }}
 <label><input type="checkbox" name="external" value="1"> I authorize sending this indicator to the selected provider</label><button>Look up</button></form></section>{% endif %}
 {% if g.user.role == 'admin' %}<section class="panel"><h2>Save local indicator</h2><form method="post" action="{{ url_for('integrations.add_ioc') }}" class="inline">{{ f.csrf() }}{{ f.input('indicator',required=true) }}{{ f.input('description') }}<button>Save</button></form></section>{% endif %}

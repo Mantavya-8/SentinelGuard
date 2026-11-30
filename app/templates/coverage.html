@@ -1,1 +1,7 @@
-{% extends "base.html" %}{% block content %}<h1>MITRE ATT&CK coverage</h1><div class="grid">{% for id,info in techniques.items() %}<section class="panel"><a href="https://attack.mitre.org/techniques/{{ id|replace('.','/') }}/">{{ id }} · {{ info[0] }}</a><p>{{ info[1] }}</p><p>{{ info[2] }}</p><small>{{ active|selectattr('technique','equalto',id)|list|length }} active rules · {{ hits.get(id,0) }} alerts</small></section>{% endfor %}</div>{% endblock %}
+{% extends "base.html" %}{% block content %}
+<header class="page-head"><div><div class="eyebrow">Detection</div><h1>MITRE ATT&CK coverage</h1><p>Enabled rules and observed alerts by technique.</p></div></header>
+<div class="grid">{% for id,info in techniques.items() %}<article class="panel">
+<header class="section-head"><span class="mono">{{ id }}</span><a aria-label="Open {{ id }} on MITRE ATT&CK" href="https://attack.mitre.org/techniques/{{ id|replace('.','/') }}/">{{ icon('arrow-up-right') }}</a></header>
+<h2>{{ info[0] }}</h2><small>{{ info[1] }}</small><p>{{ info[2] }}</p>
+<div class="chart-caption"><span>{{ active|selectattr('technique','equalto',id)|list|length }} enabled rules</span><strong>{{ hits.get(id,0) }} alerts</strong></div>
+</article>{% endfor %}</div>{% endblock %}

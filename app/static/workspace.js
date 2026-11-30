@@ -1,0 +1,105 @@
+"use strict";
+document.documentElement.classList.add("enhanced");
+
+const shell = document.querySelector(".shell");
+const menu = document.querySelector(".mobile-menu");
+function setMenu(open) {
+  shell.classList.toggle("nav-open", open);
+  menu?.setAttribute("aria-expanded", String(open));
+}
+menu?.addEventListener("click", () => setMenu(!shell.classList.contains("nav-open")));
+document.addEventListener("click", (event) => {
+  if (!event.target.closest("#sidebar, .mobile-menu")) setMenu(false);
+  if (event.target.closest("[data-dismiss]")) event.target.closest(".notice").remove();
+});
+const dialog = document.querySelector("#jump");
+const query = document.querySelector("#page-query");
+const results = document.querySelector("#page-results");
+const links = Array.from(document.querySelectorAll("nav .nav-item"));
+function filterPages() {
+  results.replaceChildren();
+  for (const link of links) {
+    if (link.textContent.toLowerCase().includes(query.value.trim().toLowerCase())) {
+      const match = link.cloneNode(true);
+      match.removeAttribute("aria-current");
+      results.append(match);
+    }
+  }
+  if (!results.children.length) results.textContent = "No matching pages.";
+}
+function openSearch() {
+  if (!dialog || dialog.open) return;
+  query.value = "";
+  filterPages();
+  dialog.showModal();
+  query.focus();
+}
+document.querySelector("#open-search")?.addEventListener("click", openSearch);
+document.querySelector("[data-close]")?.addEventListener("click", () => dialog.close());
+query?.addEventListener("input", filterPages);
+query?.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") results.querySelector("a")?.click();
+});
+document.addEventListener("keydown", (event) => {
+  if (dialog && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+    event.preventDefault();
+    openSearch();
+  }
+  if (event.key === "Escape" && shell.classList.contains("nav-open")) {
+    setMenu(false);
+    menu.focus();
+  }
+});
+const bucketLabel = document.querySelector("#bucket-label");
+for (const bucket of document.querySelectorAll(".buckets button")) {
+  function inspect() {
+    bucketLabel.textContent = bucket.getAttribute("aria-label");
+    document.querySelector(".buckets [aria-pressed=true]")?.removeAttribute("aria-pressed");
+    bucket.setAttribute("aria-pressed", "true");
+  }
+  bucket.addEventListener("focus", inspect);
+  bucket.addEventListener("click", inspect);
+}
+document.addEventListener("submit", async (event) => {
+  const form = event.target;
+  const button = event.submitter;
+  const predicate = button?.name === "action" && button.value === "test";
+  if (!predicate && !form.hasAttribute("data-lookup")) return;
+  event.preventDefault();
+  if (form.getAttribute("aria-busy") === "true") return;
+  form.setAttribute("aria-busy", "true");
+  let output = form.querySelector("pre.result");
+  if (!output) {
+    output = document.createElement("pre");
+    output.className = "result";
+    output.setAttribute("role", "status");
+    form.append(output);
+  }
+  output.textContent = "Loading result…";
+  try {
+    const data = new FormData(form);
+    if (button?.name) data.set(button.name, button.value);
+    const response = await fetch(form.getAttribute("action"), {method: "POST", body: data});
+    if (!response.ok) {
+      const page = new DOMParser().parseFromString(await response.text(), "text/html");
+      throw new Error(page.querySelector("p")?.textContent || "Request failed (" + response.status + ")");
+    }
+    if (response.redirected || !response.headers.get("content-type")?.includes("application/json")) {
+      throw new Error("Your session may have expired. Refresh this page and sign in again.");
+    }
+    output.textContent = JSON.stringify(await response.json(), null, 2);
+  } catch (error) {
+    output.textContent = error.message;
+  } finally {
+    form.removeAttribute("aria-busy");
+  }
+});
+document.querySelector("#rule-search")?.addEventListener("input", (event) => {
+  const term = event.target.value.toLowerCase().trim();
+  let visible = 0;
+  for (const rule of document.querySelectorAll("details.panel")) {
+    rule.hidden = !rule.querySelector("summary").textContent.toLowerCase().includes(term);
+    if (!rule.hidden) visible++;
+  }
+  document.querySelector("#no-rules").hidden = visible > 0;
+});

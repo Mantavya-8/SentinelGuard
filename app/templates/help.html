@@ -1,1 +1,9 @@
-{% extends "base.html" %}{% block content %}<h1>Help</h1><section class="panel"><h2>Investigation workflow</h2><ol><li>Import logs or configure a monitored source.</li><li>Open the event explorer to review normalized events.</li><li>Open an alert to review linked evidence and update its status.</li><li>Create or open an incident, record notes and move it through the response workflow.</li><li>Download an incident report from Reports.</li></ol><p>Dashboard timestamps use UTC. Alert confidence is a rule estimate. Review evidence to validate a finding.</p></section>{% endblock %}
+{% extends "base.html" %}{% block content %}
+<header class="page-head"><div><div class="eyebrow">Workspace guide</div><h1>Investigation workflow</h1></div></header>
+<section class="panel"><ol class="guide">{% for title,detail,href in [
+('Collect telemetry','Import logs or configure monitored sources.',url_for('ops.upload') if g.user.role!='viewer' else ''),
+('Inspect events','Review normalized records and UTC timestamps.',url_for('web.listing',page='events')),
+('Review alerts','Inspect evidence and validate the rule confidence estimate.',url_for('web.listing',page='alerts')),
+('Investigate a case','Follow linked alerts, analyst notes and the case timeline.',url_for('web.listing',page='incidents')),
+('Report findings','Analysts can export a case report as PDF, CSV or JSON.',url_for('web.listing',page='reports'))] %}
+<li><h2>{% if href %}<a href="{{ href }}">{{ title }}</a>{% else %}{{ title }}{% endif %}</h2><p>{{ detail }}</p></li>{% endfor %}</ol></section>{% endblock %}
