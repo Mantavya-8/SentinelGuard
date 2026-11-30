@@ -1,6 +1,6 @@
 # SentinelGuard development release status
 
-Release candidate label: **0.1.0.dev0**. The core ingestion-to-report workflow is implemented. Milestones below record the delivered scope and remaining acceptance work.
+Release **v0.1.0** includes the core ingestion-to-report workflow. The milestones below record the delivered scope and remaining verification.
 
 | Milestone | Delivered | Remaining limits or verification |
 | --- | --- | --- |

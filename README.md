@@ -1,8 +1,10 @@
 # SentinelGuard
 
+[![SentinelGuard CI](https://github.com/Mantavya-8/SentinelGuard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Mantavya-8/SentinelGuard/actions/workflows/ci.yml)
+
 SentinelGuard is a Windows-first, local mini SIEM. Import logs, investigate evidence-backed detections, manage incidents and export reports from a single Flask application with a SQLite database. The offline workflow requires no agent, container or API key.
 
-**Development release 0.1.0.dev0.** See [project status](PROJECT_STATUS.md) for the implemented scope and remaining verification.
+**Release v0.1.0.** See [project status](PROJECT_STATUS.md) for the implemented scope and remaining verification.
 
 ## Windows quick start
 
@@ -27,6 +29,12 @@ sh scripts/install.sh
 
 
 For Windows event channels, run the Windows collector on Windows. See [collector documentation](docs/COLLECTORS.md).
+
+## Workflow demo
+
+The recording follows a synthetic Windows log from upload and detection through alert review, incident creation, and PDF export.
+
+![SentinelGuard workflow demo](docs/screenshots/workflow-demo.gif)
 
 ## Screenshots
 
