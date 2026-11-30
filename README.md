@@ -28,6 +28,18 @@ sh scripts/install.sh
 
 For Windows event channels, run the Windows collector on Windows. See [collector documentation](docs/COLLECTORS.md).
 
+## Screenshots
+
+Captured from the running application with synthetic log data.
+
+**SOC overview**
+
+![SentinelGuard SOC overview showing event activity, alert severity, recent alerts and open incidents](docs/screenshots/soc-overview.png)
+
+**Event explorer on mobile**
+
+![SentinelGuard mobile event explorer showing log search, filters and event records](docs/screenshots/event-explorer-mobile.png)
+
 ## Workflow
 
 ```
