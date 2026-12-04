@@ -1,22 +1,114 @@
-{% extends "base.html" %}{% block content %}
-<header class="page-head"><div><div class="eyebrow">Security operations</div><h1>SOC overview</h1><p>Telemetry and investigations across your monitored environment.</p></div>
-<form class="inline compact" method="get">{% if live %}<input type="hidden" name="live" value="1">{% endif %}
-<label>Time window<select name="hours">{% for n,label in [(1,'Last hour'),(24,'Last 24 hours'),(168,'Last 7 days'),(720,'Last 30 days'),(8760,'Last year')] %}<option value="{{ n }}" {% if hours == n %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label><button>Apply</button><a class="button secondary" href="{{ url_for('web.dashboard',hours=hours) if live else url_for('web.dashboard',hours=hours,live=1) }}">{{ icon('refresh-cw') }}{{ 'Pause refresh' if live else 'Auto-refresh' }}</a></form></header>
-<div class="metrics">{% for key,label,glyph,note in [('total','Security events','activity','In selected window'),('assets','Monitored assets','server','Enabled inventory'),('open','Open incidents','layers','Across all cases'),('sources','Log sources','database','Enabled sources')] %}
-<section class="metric"><div><span class="metric-icon">{{ icon(glyph) }}</span><span>{{ label }}</span></div><strong>{{ '{:,}'.format(data[key]) }}</strong><small>{{ note }}</small></section>{% endfor %}</div>
-<div class="analysis-grid"><section class="panel"><header class="section-head"><div><h2>Event activity</h2><small>Event volume over the selected window</small></div><span class="legend"><i></i>Events</span></header>
-{% set maximum = (data.timeline|map(attribute='count')|max) or 1 %}
-<div class="plot"><div class="axis"><span>{{ maximum }}</span><span>0</span></div><div class="plot-inner">
-<svg viewBox="0 0 600 150" preserveAspectRatio="none" role="img" aria-label="Event volume over 24 time intervals">
-{% set points = namespace(line='') %}{% for b in data.timeline %}{% set points.line = points.line ~ (loop.index0 * 600 / 23)|round(2) ~ ',' ~ (146 - 140*b.count/maximum)|round(2) ~ ' ' %}{% endfor %}
-<polygon points="0,150 {{ points.line }}600,150" class="area"/><polyline points="{{ points.line }}" class="line"/></svg>
-<div class="buckets">{% for b in data.timeline %}<button type="button" aria-label="{{ b.ts|utc }} · {{ b.count }} events" title="{{ b.ts|utc }} · {{ b.count }} events"></button>{% endfor %}</div></div></div>
-<div class="chart-labels"><span>{{ data.timeline[0].ts|utc }}</span><span>{{ data.timeline[-1].ts|utc }}</span></div><div class="chart-caption"><span id="bucket-label" aria-live="polite">Select an interval to inspect its volume.</span><strong>{{ data.rate }} ingested / min</strong></div></section>
-<section class="panel"><h2>Alert severity</h2><small>Alerts in selected window</small><div class="severity-list">{% set total = data.severity|sum(attribute='total') %}
-{% for level in ['critical','high','medium','low'] %}{% set count = data.severity|selectattr('severity','equalto',level)|map(attribute='total')|first|default(0) %}
-<a class="sev-row {{ level }}" href="{{ url_for('web.listing',page='alerts',severity=level,hours=hours) }}"><span>{{ level|title }}</span><progress value="{{ count }}" max="{{ total or 1 }}"></progress><b>{{ count }}</b></a>{% endfor %}</div></section></div>
-<div class="grid">{% for heading,rows,fields,link in [('Recent alerts',data.recent_alerts,['id','title','severity'],'alerts'),('Recent incidents',data.recent_incidents,['id','title','status'],'incidents')] %}
-<section class="panel"><header class="section-head"><h2>{{ heading }}</h2><a href="{{ url_for('web.listing',page=link,hours=hours) }}">View all {{ icon('arrow-up-right') }}</a></header>{{ f.table(rows,fields,link) }}</section>{% endfor %}
-{% for heading,rows,key in [('Top source IPs',data.ips,'src_ip'),('Frequently triggered rules',data.rules_hit,'rule'),('ATT&CK techniques',data.techniques,'technique')] %}<section class="panel"><h2>{{ heading }}</h2>{{ f.table(rows,[key,'total']) }}</section>{% endfor %}
-<section class="panel"><header class="section-head"><h2>Monitoring summary</h2><a href="{{ url_for('web.health') }}">System health {{ icon('arrow-up-right') }}</a></header><dl>{% for key,label in [('rules','Enabled rules'),('source_errors','Sources with errors'),('closed','Closed incidents'),('iocs','Local indicators')] %}<dt>{{ label }}</dt><dd>{{ data[key] }}</dd>{% endfor %}<dt>Intelligence providers</dt><dd>{{ providers|join(', ') or 'Local IOC list only' }}</dd></dl></section></div>
+{% extends "base.html" %}
+{% block content %}
+<div class="soc-overview">
+  <header class="page-head soc-header">
+    <div>
+      <h1>SOC overview</h1>
+      <p>Monitor telemetry and triage alerts across your environment.</p>
+      <div class="soc-actions">
+        <a class="button" href="{{ url_for('web.listing', page='alerts', hours=hours) }}">{{ icon('bell-ring') }} Review alerts</a>
+        <a class="button secondary" href="{{ url_for('web.listing', page='events', hours=hours) }}">{{ icon('list-filter') }} Explore events</a>
+      </div>
+    </div>
+    <form class="inline compact" method="get">
+      {% if live %}<input type="hidden" name="live" value="1">{% endif %}
+      <label>Time window
+        <select name="hours">
+          {% for n,label in [(1,'Last hour'),(24,'Last 24 hours'),(168,'Last 7 days'),(720,'Last 30 days'),(8760,'Last year')] %}
+          <option value="{{ n }}" {% if hours == n %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button class="secondary">Apply</button>
+      <a class="button secondary" href="{{ url_for('web.dashboard',hours=hours) if live else url_for('web.dashboard',hours=hours,live=1) }}">{{ icon('refresh-cw') }}{{ 'Pause refresh' if live else 'Auto-refresh' }}</a>
+    </form>
+  </header>
+
+  <div class="metrics">
+    {% for key,label,glyph,note in [
+      ('total','Security events','activity','In selected window'),
+      ('assets','Monitored assets','server','Enabled inventory'),
+      ('open','Open incidents','layers','Across all cases'),
+      ('sources','Log sources','database','Enabled sources')] %}
+    <section class="metric metric-{{ key }}">
+      <div><span class="metric-icon">{{ icon(glyph) }}</span><span>{{ label }}</span></div>
+      <strong>{{ '{:,}'.format(data[key]) }}</strong>
+      <small>{{ note }}</small>
+    </section>
+    {% endfor %}
+  </div>
+
+  <div class="analysis-grid">
+    <section class="panel activity-panel">
+      <header class="section-head">
+        <div><h2>Event activity</h2><small>Event volume over the selected window</small></div>
+        <span class="legend"><i></i>Events</span>
+      </header>
+      {% set maximum = (data.timeline|map(attribute='count')|max) or 1 %}
+      {% set points = namespace(line='') %}
+      {% for bucket in data.timeline %}
+      {% set points.line = points.line ~ (loop.index0 * 600 / 23)|round(2) ~ ',' ~ (146 - 140*bucket.count/maximum)|round(2) ~ ' ' %}
+      {% endfor %}
+      <div class="plot">
+        <div class="axis"><span>{{ '{:,}'.format(maximum) }}</span><span>0</span></div>
+        <div class="plot-inner">
+          <svg viewBox="0 0 600 150" preserveAspectRatio="none" role="img" aria-label="Event volume over 24 time intervals">
+            <defs>
+              <linearGradient id="activity-fill" x2="0" y2="1">
+                <stop offset="0" stop-color="#57e6c0" stop-opacity=".38"/>
+                <stop offset="1" stop-color="#57e6c0" stop-opacity=".02"/>
+              </linearGradient>
+            </defs>
+            <polygon points="0,150 {{ points.line }}600,150" fill="url(#activity-fill)"/>
+            <polyline points="{{ points.line }}" class="line"/>
+          </svg>
+          <div class="buckets">
+            {% for bucket in data.timeline %}
+            <button type="button" aria-label="{{ bucket.ts|utc }} · {{ bucket.count }} events" title="{{ bucket.ts|utc }} · {{ bucket.count }} events"></button>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      <div class="chart-labels"><span>{{ data.timeline[0].ts|utc }}</span><span>{{ data.timeline[-1].ts|utc }}</span></div>
+      <div class="chart-caption"><span id="bucket-label" aria-live="polite">Select an interval to inspect its volume.</span><strong>{{ data.rate }} ingested / min</strong></div>
+    </section>
+
+    <section class="panel severity-panel">
+      {% set total = data.severity|sum(attribute='total') %}
+      <h2>Alert severity</h2>
+      <p class="severity-total"><strong>{{ '{:,}'.format(total) }}</strong><small>Alerts in selected window</small></p>
+      <div class="severity-list">
+        {% for level in ['critical','high','medium','low'] %}
+        {% set count = data.severity|selectattr('severity','equalto',level)|map(attribute='total')|first|default(0) %}
+        <a class="sev-row {{ level }}" href="{{ url_for('web.listing',page='alerts',severity=level,hours=hours) }}">
+          <span>{{ level|title }}</span>
+          <progress aria-label="{{ level|title }} share of alerts" value="{{ count }}" max="{{ total or 1 }}"></progress>
+          <b>{{ '{:,}'.format(count) }}</b>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <div class="grid">
+    {% for heading,rows,fields,link in [('Recent alerts',data.recent_alerts,['id','title','severity'],'alerts'),('Recent incidents',data.recent_incidents,['id','title','status'],'incidents')] %}
+    <section class="panel">
+      <header class="section-head"><h2>{{ heading }}</h2><a href="{{ url_for('web.listing',page=link,hours=hours) }}">View all {{ icon('arrow-up-right') }}</a></header>
+      {{ f.table(rows,fields,link) }}
+    </section>
+    {% endfor %}
+    {% for heading,rows,key in [('Top source IPs',data.ips,'src_ip'),('Frequently triggered rules',data.rules_hit,'rule'),('ATT&CK techniques',data.techniques,'technique')] %}
+    <section class="panel"><h2>{{ heading }}</h2>{{ f.table(rows,[key,'total']) }}</section>
+    {% endfor %}
+    <section class="panel">
+      <header class="section-head"><h2>Monitoring summary</h2><a href="{{ url_for('web.health') }}">System health {{ icon('arrow-up-right') }}</a></header>
+      <dl>
+        {% for key,label in [('rules','Enabled rules'),('source_errors','Sources with errors'),('closed','Closed incidents'),('iocs','Local indicators')] %}
+        <dt>{{ label }}</dt><dd>{{ data[key] }}</dd>
+        {% endfor %}
+        <dt>Intelligence providers</dt><dd>{{ providers|join(', ') or 'Local IOC list only' }}</dd>
+      </dl>
+    </section>
+  </div>
+</div>
 {% endblock %}
