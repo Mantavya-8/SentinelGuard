@@ -7,6 +7,23 @@
   --amber: #efc16c; --red: #ff8391; --radius: 10px; --rail-width: 230px;
   font: 14px/1.5 "Segoe UI",system-ui,sans-serif;
 }
+[data-theme="light"] {
+  color-scheme: light;
+  --canvas:#f4f7fb; --rail:#ffffff; --surface:#ffffff; --field:#f8fafc;
+  --border:#d5deea; --line:#e6ebf2; --ink:#172338; --muted:#58677c;
+  --accent:#145f9e; --cyan:#087f82; --blue:#2166c1; --good:#13795b;
+  --amber:#9a6400; --red:#b4233c;
+}
+[data-theme="light"] body { background:var(--canvas) }
+[data-theme="light"] .topbar { background:#fff }
+[data-theme="light"] .brand b { color:#48617d }
+[data-theme="light"] .nav-item { color:#43546b }
+[data-theme="light"] .nav-item:hover,[data-theme="light"] .nav-item[aria-current] { background:#eaf2fb;color:#145f9e }
+[data-theme="light"] th { background:#edf3f9;color:#40536c }
+[data-theme="light"] tbody tr:hover { background:#f0f5fa }
+[data-theme="light"] .soc-header { background:#e9f7f4 }
+[data-theme="light"] .soc-overview .metric { background:linear-gradient(150deg,#f7fbff,#fff 72%) }
+[data-theme="light"] .soc-overview .panel { background:linear-gradient(155deg,#fff,#f7fafc 70%) }
 body { margin: 0; background: var(--canvas); color: var(--ink) }
 a { color: var(--accent); text-decoration: none }
 a:hover { text-decoration: underline }
@@ -15,6 +32,7 @@ button,.button { display: inline-flex; align-items:center; justify-content:cente
 button:hover,.button:hover { filter:brightness(1.13); text-decoration:none }
 .secondary,.quick,.icon-button { background:var(--surface); border-color:var(--border); color:var(--ink) }
 .icon-button { width:34px; min-height:34px; padding:5px; display:inline-grid; place-items:center; border:1px solid var(--border); border-radius:6px }
+.icon-button[aria-pressed="true"] { background:var(--accent); color:#fff }
 .icon { width:17px; height:17px; stroke:currentColor; stroke-width:1.75; fill:none; stroke-linecap:round; stroke-linejoin:round; flex:none; vertical-align:middle }
 :focus-visible { outline:2px solid var(--accent); outline-offset:3px }
 .skip { position:fixed; left:10px; top:-80px; z-index:20; background:var(--surface); padding:10px }

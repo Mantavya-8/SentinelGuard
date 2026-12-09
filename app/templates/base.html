@@ -10,6 +10,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{% block title %}{{ current }} · SentinelGuard{% endblock %}</title>
+<link rel="icon" href="{{ url_for('static',filename='favicon.svg') }}" type="image/svg+xml">
 <link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}"><script defer src="{{ url_for('static',filename='workspace.js') }}"></script>
 {% if live %}<meta http-equiv="refresh" content="30">{% endif %}</head>
 <body><a class="skip" href="#main">Skip to content</a><div class="shell {% if not g.user %}signed-out{% endif %}">
@@ -31,7 +32,7 @@
 <h2>System</h2>{{ nav('Notifications','bell',url_for('web.listing',page='notifications')) }}{{ nav('System health','activity',url_for('web.health')) }}{{ nav('Help','circle-help',url_for('web.help_page')) }}
 </nav><div class="account"><span class="avatar">{{ g.user.name[:1]|upper }}</span><span><strong>{{ g.user.name }}</strong><small>{{ g.user.role|title }}</small></span><form action="{{ url_for('web.logout') }}" method="post">{{ f.csrf() }}<button class="icon-button" title="Sign out" aria-label="Sign out">{{ icon('log-out') }}</button></form></div></aside>
 <div class="workspace"><header class="topbar"><button class="icon-button mobile-menu js-only" aria-controls="sidebar" aria-expanded="false" aria-label="Toggle navigation">{{ icon('menu') }}</button><div class="crumb">Workspace <span>/</span> <strong>{{ current }}</strong></div>
-<button class="quick js-only" id="open-search" aria-label="Find a page">{{ icon('search') }}<span>Find a page</span><kbd>Ctrl K</kbd></button><a class="icon-button" aria-label="Notifications" href="{{ url_for('web.listing',page='notifications') }}">{{ icon('bell') }}</a></header>
+<button class="quick js-only" id="open-search" aria-label="Find a page">{{ icon('search') }}<span>Find a page</span><kbd>Ctrl K</kbd></button><button class="icon-button js-only" id="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false">{{ icon('settings') }}</button><a class="icon-button" aria-label="Notifications" href="{{ url_for('web.listing',page='notifications') }}">{{ icon('bell') }}</a></header>
 <dialog id="jump"><div class="dialog-head"><h2>Find a page</h2><button class="icon-button" aria-label="Close search" data-close>{{ icon('x') }}</button></div><label>Page name<input type="search" autocomplete="off" id="page-query"></label><div id="page-results"></div></dialog>
 {% endif %}
 <main id="main" tabindex="-1">

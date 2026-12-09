@@ -1,4 +1,24 @@
 "use strict";
+const themeToggle = document.querySelector("#theme-toggle");
+const savedTheme = (() => {
+  try { return localStorage.getItem("sentinelguard-theme"); } catch { return null; }
+})();
+if (savedTheme === "light" || savedTheme === "dark") {
+  document.documentElement.dataset.theme = savedTheme;
+}
+function updateThemeButton() {
+  const light = document.documentElement.dataset.theme === "light";
+  themeToggle?.setAttribute("aria-pressed", String(light));
+  themeToggle?.setAttribute("aria-label", light ? "Switch to dark theme" : "Switch to light theme");
+}
+updateThemeButton();
+themeToggle?.addEventListener("click", () => {
+  const theme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  document.documentElement.dataset.theme = theme;
+  try { localStorage.setItem("sentinelguard-theme", theme); } catch { /* Storage can be disabled. */ }
+  updateThemeButton();
+});
+
 document.documentElement.classList.add("enhanced");
 
 const shell = document.querySelector(".shell");
