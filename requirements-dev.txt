@@ -3,3 +3,5 @@ pytest>=8.4,<10
 ruff
 bandit
 pip-audit
+pre-commit
+pytest-cov

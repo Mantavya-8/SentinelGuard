@@ -1,0 +1,13 @@
+.git
+.github
+.venv
+.mcp-deps
+.pytest_cache
+.ruff_cache
+__pycache__
+*.py[cod]
+instance
+output
+dist
+Logs Files
+docs/screenshots

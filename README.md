@@ -1,6 +1,7 @@
 # SentinelGuard
 
 [![SentinelGuard CI](https://github.com/Mantavya-8/SentinelGuard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Mantavya-8/SentinelGuard/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/badge/coverage-pytest--cov-blue)](docs/TEST_REPORT.md)
 
 SentinelGuard is a Windows-first, local mini SIEM. Import logs, investigate evidence-backed detections, manage incidents and export reports from a single Flask application with a SQLite database. The offline workflow requires no agent, container or API key.
 
@@ -18,6 +19,17 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1
 
 
 Open [SentinelGuard on localhost](http://127.0.0.1:8080) and sign in with the password you entered. Passwords must have at least 12 characters. The default session key and database are created under the instance directory.
+
+## Container quick start
+
+The fastest path to a seeded local demo is:
+
+```
+docker compose up --build
+```
+
+Open http://127.0.0.1:8080 and sign in with **demo-admin / DemoAdmin123!**.
+The SQLite database is kept in the `sentinelguard-data` volume.
 
 ## Linux and WSL
 

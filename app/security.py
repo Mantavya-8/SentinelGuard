@@ -2,6 +2,7 @@ import hmac
 import os
 import time
 from functools import wraps
+from typing import Any, Callable
 
 from flask import abort, current_app, g, redirect, request, url_for
 from flask_login import LoginManager, UserMixin, current_user
@@ -26,7 +27,7 @@ class Account(UserMixin):
 
 
 @login_manager.user_loader
-def load_account(identity):
+def load_account(identity: str) -> Account | None:
     user_id, _, _ = identity.partition(":")
     if not user_id.isdigit() or len(user_id) > 18:
         return None
@@ -35,11 +36,11 @@ def load_account(identity):
     return account if account and hmac.compare_digest(account.get_id(), identity) else None
 
 
-def csrf():
+def csrf() -> str:
     return generate_csrf(token_key=CSRF_FIELD)
 
 
-def load_identity():
+def load_identity() -> None:
     g.user = current_user.row if current_user.is_authenticated else None
     if request.method in {"POST", "PUT", "PATCH", "DELETE"} and not request.path.startswith("/api/"):
         try:
@@ -48,8 +49,8 @@ def load_identity():
             abort(400, "Invalid CSRF token")
 
 
-def require(role="viewer"):
-    def decorator(func):
+def require(role: str = "viewer") -> Callable:
+    def decorator(func: Callable) -> Callable:
         @wraps(func)
         def wrapped(*args, **kwargs):
             if g.user is None:
@@ -61,13 +62,13 @@ def require(role="viewer"):
     return decorator
 
 
-def audit(action, detail="", actor=None):
+def audit(action: str, detail: str = "", actor: str | None = None) -> None:
     db().execute("INSERT INTO audit(ts,actor,action,detail) VALUES(?,?,?,?)",
                  (int(time.time()), actor or (g.user["name"] if g.get("user") else "system"),
                   action, str(detail)[:1000]))
 
 
-def limit(key, maximum, seconds=60):
+def limit(key: str, maximum: int, seconds: int = 60) -> None:
     bucket = int(time.time()) // seconds
     with db():
         db().execute("DELETE FROM limits WHERE bucket < ? AND key LIKE ?", (bucket - 2, key.split(":")[0]+":%"))
@@ -79,7 +80,7 @@ def limit(key, maximum, seconds=60):
         abort(429)
 
 
-def api_authorize(scope):
+def api_authorize(scope: str) -> None:
     token = os.environ.get("SENTINELGUARD_" + scope + "_TOKEN", "")
     value = request.headers.get("Authorization", "").encode()
     if len(token) < 32 or not hmac.compare_digest(value, ("Bearer " + token).encode()):
@@ -87,7 +88,7 @@ def api_authorize(scope):
     limit(scope + ":" + str(request.remote_addr), 60)
 
 
-def headers(response):
+def headers(response: Any) -> Any:
     response.headers.update({
         "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'; "
                                    "object-src 'none'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'",

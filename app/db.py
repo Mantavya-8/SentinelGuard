@@ -1,5 +1,6 @@
 import sqlite3
 from pathlib import Path
+from typing import Union
 
 from flask import current_app, g
 
@@ -82,14 +83,17 @@ MIGRATIONS = (
 )
 
 
-def connect(path):
+PathLike = Union[str, Path]
+
+
+def connect(path: PathLike) -> sqlite3.Connection:
     conn = sqlite3.connect(path, timeout=10)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys=ON")
     return conn
 
 
-def migrate(path):
+def migrate(path: PathLike) -> None:
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     conn = connect(path)
     try:
@@ -110,19 +114,19 @@ def migrate(path):
         conn.close()
 
 
-def db():
+def db() -> sqlite3.Connection:
     if "db" not in g:
         g.db = connect(current_app.config["DATABASE"])
     return g.db
 
 
-def close(_error=None):
+def close(_error: BaseException | None = None) -> None:
     conn = g.pop("db", None)
     if conn is not None:
         conn.close()
 
 
-def backup(source, target):
+def backup(source: PathLike, target: PathLike) -> None:
     with Path(target).open("xb"):
         pass
     src = connect(source)

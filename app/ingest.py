@@ -1,6 +1,9 @@
 import hashlib
 import json
+import sqlite3
 import time
+from collections.abc import Callable, Iterable, Iterator
+from typing import Any
 
 from .correlation import analyze
 from .detection import rules
@@ -9,7 +12,7 @@ from .parsers import normalize, records
 BATCH = 200
 
 
-def source(conn, name, kind):
+def source(conn: sqlite3.Connection, name: str, kind: str) -> int:
     conn.execute("INSERT OR IGNORE INTO sources(name,kind) VALUES(?,?)", (name, kind))
     row = conn.execute("SELECT * FROM sources WHERE name=?", (name,)).fetchone()
     if not row["enabled"] or row["kind"] != kind:
@@ -17,7 +20,13 @@ def source(conn, name, kind):
     return row["id"]
 
 
-def ingest(conn, name, kind, entries, checkpoint=None):
+def ingest(
+    conn: sqlite3.Connection,
+    name: str,
+    kind: str,
+    entries: Iterable[tuple[int, dict[str, Any] | None, str, str | None]],
+    checkpoint: Callable[[], str] | None = None,
+) -> dict[str, int]:
     counts = dict(accepted=0, duplicates=0, errors=0)
     active = rules(conn)
     with conn:
@@ -62,11 +71,13 @@ def ingest(conn, name, kind, entries, checkpoint=None):
     return counts
 
 
-def import_file(conn, stream, name, kind):
+def import_file(conn: sqlite3.Connection, stream: Any, name: str, kind: str) -> dict[str, int]:
     return ingest(conn, name, kind, records(stream, kind))
 
 
-def remote_records(items):
+def remote_records(items: Iterable[dict[str, Any]]) -> Iterator[
+    tuple[int, dict[str, Any] | None, str, str | None]
+]:
     for index, item in enumerate(items, 1):
         try:
             raw = json.dumps(item, allow_nan=False)
