@@ -126,6 +126,12 @@ def dashboard_data(conn, hours):
     duration = hours * 3600 // 24
     observed = dict(conn.execute("SELECT (ts-?)/?, count(*) FROM events WHERE ts BETWEEN ? AND ? GROUP BY 1",
                                  (start, duration, start, now - 1)))
+    alert_spark = dict(conn.execute(
+        "SELECT (last_seen-?)/?, count(*) FROM alerts WHERE last_seen BETWEEN ? AND ? GROUP BY 1",
+        (start, duration, start, now)))
+    incident_spark = dict(conn.execute(
+        "SELECT (created-?)/?, count(*) FROM incidents WHERE created BETWEEN ? AND ? GROUP BY 1",
+        (start, duration, start, now)))
     return {
         "total": count("SELECT count(*) FROM events WHERE ts BETWEEN ? AND ?", (start, now)),
         "rate": count("SELECT count(*) FROM events WHERE ingested BETWEEN ? AND ?", (now - 60, now)),
@@ -137,6 +143,13 @@ def dashboard_data(conn, hours):
         "closed": count("SELECT count(*) FROM incidents WHERE status='Closed'"),
         "iocs": count("SELECT count(*) FROM iocs"),
         "timeline": [{"ts": start + i * duration, "count": observed.get(i, 0)} for i in range(24)],
+        "sparks": {
+            "total": [observed.get(i, 0) for i in range(24)],
+            "open": [incident_spark.get(i, 0) for i in range(24)],
+            # Event activity is a useful low-cost proxy for source activity.
+            "sources": [observed.get(i, 0) for i in range(24)],
+            "alerts": [alert_spark.get(i, 0) for i in range(24)],
+        },
         "severity": rows("SELECT severity,count(*) AS total FROM alerts WHERE last_seen BETWEEN ? AND ? GROUP BY severity", (start, now)),
         "techniques": rows("SELECT technique,count(*) AS total FROM alerts WHERE last_seen BETWEEN ? AND ? "
                           "AND technique!='' GROUP BY technique ORDER BY total DESC LIMIT 10", (start, now)),
@@ -145,6 +158,24 @@ def dashboard_data(conn, hours):
         "ips": rows("SELECT e.src_ip,count(DISTINCT a.id) AS total FROM alerts a JOIN evidence x ON x.alert_id=a.id "
                     "JOIN events e ON e.id=x.event_id WHERE a.last_seen BETWEEN ? AND ? AND e.src_ip IS NOT NULL "
                     "GROUP BY e.src_ip ORDER BY total DESC LIMIT 8", (start, now)),
+        "asset_risk": rows(
+            """SELECT a.id,a.hostname,a.criticality,
+               min(100,a.criticality*10+coalesce(f.max_cvss*4,0)+
+               min(30,coalesce(al.alert_count,0)*5)) AS risk
+               FROM assets a
+               LEFT JOIN (SELECT asset_id,max(cvss) AS max_cvss
+                          FROM findings GROUP BY asset_id) f ON f.asset_id=a.id
+               LEFT JOIN (SELECT e.asset_id,count(DISTINCT x.alert_id) AS alert_count
+                          FROM events e JOIN evidence x ON x.event_id=e.id
+                          GROUP BY e.asset_id) al ON al.asset_id=a.id
+               WHERE a.enabled=1
+               ORDER BY risk DESC,a.hostname LIMIT 6"""
+        ),
+        "ticker": rows(
+            """SELECT id,ts,host,category,action,severity,message FROM events
+               WHERE ts BETWEEN ? AND ? ORDER BY ts DESC,id DESC LIMIT 8""",
+            (start, now),
+        ),
         "recent_alerts": rows("SELECT id,title,severity,last_seen FROM alerts WHERE last_seen BETWEEN ? AND ? "
                               "ORDER BY last_seen DESC LIMIT 6", (start, now)),
         "recent_incidents": rows("SELECT id,title,severity,status FROM incidents WHERE created BETWEEN ? AND ? "

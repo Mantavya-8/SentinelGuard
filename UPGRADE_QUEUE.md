@@ -1,8 +1,8 @@
 # SentinelGuard upgrade queue
 
 - [x] S1 Foundation and proof
-- [ ] S2 Design system and branding
-- [ ] S3 Dashboard redesign
+- [x] S2 Design system and branding
+- [x] S3 Dashboard redesign
 - [ ] S4 ATT&CK matrix heatmap
 - [ ] S5 Attack-chain graph and case page
 - [ ] S6 GeoIP map

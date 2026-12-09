@@ -34,8 +34,34 @@
       <div><span class="metric-icon">{{ icon(glyph) }}</span><span>{{ label }}</span></div>
       <strong>{{ '{:,}'.format(data[key]) }}</strong>
       <small>{{ note }}</small>
+      {% set spark = data.sparks['total' if key == 'total' else key] %}
+      {% set spark_max = (spark|max) or 1 %}
+      <span class="sparkline" role="img" aria-label="{{ label }} trend">
+        {% for value in spark %}<i class="spark-{{ ((value * 10 / spark_max)|round)|int }}"></i>{% endfor %}
+      </span>
     </section>
     {% endfor %}
+  </div>
+
+  <div class="dashboard-insights">
+    <section class="panel asset-risk-panel">
+      <header class="section-head"><div><h2>Asset risk</h2><small>Highest calculated exposure</small></div><a href="{{ url_for('web.listing',page='assets') }}">Inventory {{ icon('arrow-up-right') }}</a></header>
+      {% for asset in data.asset_risk %}
+      <a class="risk-row" href="{{ url_for('web.detail',kind='assets',item=asset.id) }}">
+        <span class="risk-name"><strong>{{ asset.hostname }}</strong><small>Criticality {{ asset.criticality }}</small></span>
+        <progress class="risk-meter {% if asset.risk >= 70 %}risk-high{% elif asset.risk >= 40 %}risk-medium{% endif %}" value="{{ asset.risk }}" max="100" aria-label="{{ asset.hostname }} risk {{ asset.risk }} percent"></progress>
+        <b>{{ asset.risk|round|int }}</b>
+      </a>
+      {% else %}<p class="empty">{{ icon('inbox') }} No enabled assets yet.</p>{% endfor %}
+    </section>
+    <section class="panel live-feed-panel">
+      <header class="section-head"><div><h2>Live feed</h2><small>Latest normalized telemetry</small></div><a href="{{ url_for('web.listing',page='events',hours=hours) }}">Explore {{ icon('arrow-up-right') }}</a></header>
+      <div class="live-ticker" role="log" aria-label="Latest events">
+        {% for event in data.ticker %}
+        <a href="{{ url_for('web.detail',kind='events',item=event.id) }}"><time>{{ event.ts|utc }}</time><span><strong>{{ event.host or 'Unknown host' }}</strong> {{ event.action or event.category or 'event' }}<small>{{ event.message or 'No message' }}</small></span></a>
+        {% else %}<p class="empty">{{ icon('inbox') }} No telemetry in this window.</p>{% endfor %}
+      </div>
+    </section>
   </div>
 
   <div class="analysis-grid">
@@ -76,7 +102,21 @@
     <section class="panel severity-panel">
       {% set total = data.severity|sum(attribute='total') %}
       <h2>Alert severity</h2>
-      <p class="severity-total"><strong>{{ '{:,}'.format(total) }}</strong><small>Alerts in selected window</small></p>
+      <div class="severity-summary">
+        <svg class="severity-donut" viewBox="0 0 100 100" role="img" aria-label="{{ total }} alerts by severity">
+          <circle class="donut-track" cx="50" cy="50" r="40"/>
+          {% set offset = namespace(value=0) %}
+          {% for level in ['critical','high','medium','low'] %}
+          {% set count = data.severity|selectattr('severity','equalto',level)|map(attribute='total')|first|default(0) %}
+          {% set segment = (count * 251.2 / (total or 1)) %}
+          <circle class="donut-{{ level }}" cx="50" cy="50" r="40"
+                  stroke-dasharray="{{ segment }} 251.2" stroke-dashoffset="-{{ offset.value }}"/>
+          {% set offset.value = offset.value + segment %}
+          {% endfor %}
+          <text x="50" y="48">{{ total }}</text><text x="50" y="61">alerts</text>
+        </svg>
+        <p class="severity-total"><strong>{{ '{:,}'.format(total) }}</strong><small>Alerts in selected window</small></p>
+      </div>
       <div class="severity-list">
         {% for level in ['critical','high','medium','low'] %}
         {% set count = data.severity|selectattr('severity','equalto',level)|map(attribute='total')|first|default(0) %}
@@ -97,7 +137,7 @@
       {{ f.table(rows,fields,link) }}
     </section>
     {% endfor %}
-    {% for heading,rows,key in [('Top source IPs',data.ips,'src_ip'),('Frequently triggered rules',data.rules_hit,'rule'),('ATT&CK techniques',data.techniques,'technique')] %}
+    {% for heading,rows,key in [('Top attacker IPs',data.ips,'src_ip'),('Frequently triggered rules',data.rules_hit,'rule'),('ATT&CK techniques',data.techniques,'technique')] %}
     <section class="panel"><h2>{{ heading }}</h2>{{ f.table(rows,[key,'total']) }}</section>
     {% endfor %}
     <section class="panel">
