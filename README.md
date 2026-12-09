@@ -31,6 +31,17 @@ docker compose up --build
 Open http://127.0.0.1:8080 and sign in with **demo-admin / DemoAdmin123!**.
 The SQLite database is kept in the `sentinelguard-data` volume.
 
+## Local seeded demo
+
+To run locally without Docker, use the included synthetic dataset:
+
+```
+.\.venv\Scripts\python.exe demo_pack\load_demo.py
+```
+
+Open http://127.0.0.1:8083 and sign in with **demo-admin / DemoAdmin123!**.
+The demo uses `instance/demo_pack`, so it does not modify the default database.
+
 ## Linux and WSL
 
 ```
