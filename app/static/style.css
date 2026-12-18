@@ -36,7 +36,10 @@
 [data-theme="light"] .soc-header { background:#e9f7f4 }
 [data-theme="light"] .soc-overview .metric { background:linear-gradient(150deg,#f7fbff,#fff 72%) }
 [data-theme="light"] .soc-overview .panel { background:linear-gradient(155deg,#fff,#f7fafc 70%) }
-body { margin: 0; background: var(--canvas); color: var(--ink) }
+body { margin: 0; background:
+  radial-gradient(circle at 80% -10%,#1c5b4a2b,transparent 32rem),
+  radial-gradient(circle at 15% 100%,#16485b20,transparent 30rem),
+  var(--canvas); color: var(--ink) }
 a { color: var(--accent); text-decoration: none }
 a:hover { text-decoration: underline }
 button,input,select,textarea { font: inherit }
@@ -54,16 +57,16 @@ button:hover,.button:hover { filter:brightness(1.13); text-decoration:none }
 .brand { display:flex; align-items:center; gap:10px; color:var(--ink); font-size:21px; font-weight:630; letter-spacing:-.9px }
 .brand b { font-weight:420; color:#b7cce2 }
 .brand:hover { text-decoration:none }
-.brandmark,.metric-icon { display:inline-grid; place-items:center; color:var(--cyan); border:1px solid #265463; background:#142e38; border-radius:7px }
+.brandmark,.metric-icon { display:inline-grid; place-items:center; color:var(--terminal-green); border:1px solid #265463; background:#142e38; border-radius:7px }
 .brandmark { width:32px; height:34px }
 .brandmark .icon { width:23px; height:23px }
-#sidebar>.brand { padding:18px 19px; border-bottom:1px solid var(--line) }
+#sidebar>.brand { padding:18px 19px; border-bottom:1px solid var(--line); background:linear-gradient(135deg,#102622,#0b1518 70%) }
 nav { padding:4px 11px 18px; overflow:auto; scrollbar-width:thin; flex:1 }
 nav h2,.eyebrow { font-size:10px; line-height:1.5; font-weight:700; text-transform:uppercase; letter-spacing:.13em; color:#94a6bc }
 nav h2 { margin:17px 10px 6px }
 .nav-item { display:flex; align-items:center; gap:11px; min-height:32px; padding:6px 10px; border-radius:5px; color:#b3c1d4; font-size:13px }
-.nav-item:hover,.nav-item[aria-current] { background:#192a40; color:#c3e6ff; text-decoration:none }
-.nav-item[aria-current] { box-shadow:inset 2px 0 var(--cyan) }
+.nav-item:hover,.nav-item[aria-current] { background:#15332d; color:var(--terminal-green); text-decoration:none }
+.nav-item[aria-current] { box-shadow:inset 3px 0 var(--terminal-green),0 0 24px #55e6a614 }
 .nav-item[aria-current] .icon { color:var(--cyan) }
 .account,.topbar,.section-head,.page-head,.dialog-head,.chart-caption,.pagination { display:flex; align-items:center; justify-content:space-between; gap:12px }
 .account { padding:13px; border-top:1px solid var(--border); justify-content:flex-start }
@@ -72,7 +75,7 @@ nav h2 { margin:17px 10px 6px }
 .account form { margin-left:auto }
 .avatar { display:grid; place-items:center; background:#273651; color:#b8d4ff; width:32px; height:32px; border-radius:8px; font-weight:700 }
 .workspace,main,.panel,.metric { min-width:0 }
-.topbar { min-height:57px; padding:9px clamp(18px,2.6vw,44px); border-bottom:1px solid var(--border); background:#0e1521; justify-content:flex-start }
+.topbar { min-height:57px; padding:9px clamp(18px,2.6vw,44px); border-bottom:1px solid var(--border); background:#0a1316e8; backdrop-filter:blur(14px); justify-content:flex-start }
 .crumb { font-size:12px; color:var(--muted) }.crumb span { padding:0 9px; color:#566982 }.crumb strong { color:#d3deee; font-weight:500 }
 .quick { margin-left:auto; font-size:12px; font-weight:450; gap:9px; min-height:32px }
 kbd { border:1px solid #3c4960; border-radius:3px; font-size:10px; padding:0 4px; color:var(--muted) }
@@ -134,21 +137,27 @@ td time { white-space:nowrap; font-size:12px; font-variant-numeric:tabular-nums 
 .soc-header {
   align-items:flex-end;
   padding:clamp(20px,3.4vw,48px);
-  border:1px solid #30524e;
-  border-radius:18px;
+  min-height:248px;
+  position:relative;
+  overflow:hidden;
+  border:1px solid #3f7568;
+  border-radius:12px;
   background:
-    radial-gradient(ellipse at 96% 0%,#1d655c77,transparent 61%),
-    repeating-linear-gradient(90deg,transparent 0 39px,#7bd6be0c 39px 40px),
-    repeating-linear-gradient(transparent 0 39px,#7bd6be0c 39px 40px),
-    #102029;
+    radial-gradient(circle at 88% 42%,#76ffb526 0 1px,transparent 2px),
+    radial-gradient(ellipse at 92% 0%,#1d8a6b80,transparent 52%),
+    linear-gradient(105deg,#0d2423 0%,#10252a 54%,#12231f 100%);
+  box-shadow:inset 0 1px #b2ffe522,0 18px 50px #0005;
 }
-.soc-header h1 { font-size:clamp(34px,4.5vw,66px); font-weight:680; letter-spacing:-.06em }
+.soc-header::before { content:""; position:absolute; inset:0; opacity:.35; pointer-events:none; background:linear-gradient(90deg,transparent 0 49.5%,#a2ffe00b 49.5% 50%,transparent 50%),linear-gradient(0deg,transparent 0 49.5%,#a2ffe00b 49.5% 50%,transparent 50%); background-size:42px 42px }
+.soc-header::after { content:"LIVE / LOCAL TELEMETRY"; position:absolute; right:clamp(20px,3.4vw,48px); top:22px; color:var(--terminal-green); font:600 10px/1 Consolas,monospace; letter-spacing:.16em; opacity:.8 }
+.soc-header h1 { position:relative; font-size:clamp(42px,5.7vw,82px); font-weight:720; letter-spacing:-.075em; line-height:.95; text-shadow:0 0 28px #8dffad22 }
 .soc-header p { max-width:42ch; color:#b2c9cf }
 .soc-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:20px }
-.soc-actions .button:first-child { background:var(--cyan); border-color:var(--cyan); color:#08231e }
+.soc-actions .button:first-child { background:var(--terminal-green); border-color:var(--terminal-green); color:#08231e; box-shadow:0 0 24px #8dffad33 }
 .soc-header .secondary { background:#10262c; border-color:#40605f }
-.soc-overview .metrics>.metric,.soc-overview .panel { border-radius:14px }
-.soc-overview .metric { --metric-color:#91baff; background:linear-gradient(150deg,#1b2a3b,#131c29 72%) }
+.soc-overview .metrics>.metric,.soc-overview .panel { border-radius:10px }
+.soc-overview .metric { --metric-color:#91baff; background:linear-gradient(145deg,#15252a,#101a1d 72%); position:relative; overflow:hidden }
+.soc-overview .metric::after { content:""; position:absolute; width:120px; height:120px; right:-65px; top:-70px; border:1px solid color-mix(in srgb,var(--metric-color) 24%,transparent); border-radius:50%; box-shadow:0 0 0 18px color-mix(in srgb,var(--metric-color) 4%,transparent),0 0 0 36px color-mix(in srgb,var(--metric-color) 3%,transparent) }
 .soc-overview .metric-total { --metric-color:var(--cyan) }
 .soc-overview .metric-open { --metric-color:#ffc287 }
 .soc-overview .metric-sources { --metric-color:#c8acff }
@@ -160,7 +169,7 @@ td time { white-space:nowrap; font-size:12px; font-variant-numeric:tabular-nums 
   background:color-mix(in srgb,var(--metric-color) 11%,transparent);
 }
 .soc-overview .metric strong,.severity-total strong { font-size:clamp(30px,3.1vw,46px); font-weight:650 }
-.soc-overview .panel { background:linear-gradient(155deg,#172332,#121b28 70%) }
+.soc-overview .panel { background:linear-gradient(155deg,#15252a,#101a1d 70%) }
 .soc-overview .plot { height:clamp(155px,17vw,225px) }
 .soc-overview .plot-inner { min-width:0 }
 .soc-overview .line { stroke-width:2.5 }
@@ -216,6 +225,32 @@ td time { white-space:nowrap; font-size:12px; font-variant-numeric:tabular-nums 
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { scroll-behavior:auto !important; transition-duration:0.01ms !important; animation-duration:0.01ms !important; animation-iteration-count:1 !important }
 }
+
+/* Signature: a quiet instrument panel, not a generic card grid. */
+.login-layout { box-shadow:0 24px 80px #0008,0 0 0 1px #7effb21a; border-color:#2f5b51 }
+.login-art { position:relative; isolation:isolate; overflow:hidden; background:
+  radial-gradient(circle at 50% 58%,#8dffad12,transparent 25%),
+  linear-gradient(#80e9c50b 1px,transparent 1px),
+  linear-gradient(90deg,#80e9c50b 1px,transparent 1px),#0b2026; background-size:auto,24px 24px,24px 24px }
+.login-art::before { content:""; position:absolute; inset:0; z-index:-1; background:repeating-linear-gradient(0deg,transparent 0 3px,#b7ffe908 3px 4px); mix-blend-mode:screen; pointer-events:none }
+.login-art::after { content:""; position:absolute; inset:15%; border:1px solid #8dffad1a; transform:skewY(-16deg); pointer-events:none }
+.signal-copy { position:absolute; left:clamp(24px,5vw,58px); top:clamp(24px,5vw,58px); z-index:2; display:grid; gap:12px; max-width:260px }
+.signal-copy strong { font-size:clamp(25px,3vw,42px); line-height:.98; letter-spacing:-.07em; color:#effff5 }
+.signal-copy small { color:#8ab7aa; font-size:12px; max-width:22ch }
+.signal-live { color:var(--terminal-green); font:600 10px/1 Consolas,monospace; letter-spacing:.08em; text-transform:uppercase }
+.signal-live i { display:inline-block; width:7px; height:7px; margin-right:6px; border-radius:50%; background:var(--terminal-green); box-shadow:0 0 14px var(--terminal-green); vertical-align:1px }
+.radar { width:68%; margin-top:18%; border-color:#63e9cf66; box-shadow:0 0 40px #55e6a514 }
+.radar::after { content:""; position:absolute; inset:0; border-radius:50%; background:conic-gradient(from 0deg,transparent 0 82%,#8dffad55 92%,transparent 98%); animation:radar-sweep 5s linear infinite; mask:radial-gradient(circle,transparent 0 12%,#000 12.5% 100%) }
+.radar span { z-index:1; color:var(--terminal-green); filter:drop-shadow(0 0 10px #8dffad99) }
+.radar i { border-color:#56d8cb55 }
+.signal-readout { position:absolute; bottom:24px; left:clamp(24px,5vw,58px); right:clamp(24px,5vw,58px); display:flex; justify-content:space-between; color:#67978e; font:10px Consolas,monospace; letter-spacing:.08em; border-top:1px solid #6ee0c42e; padding-top:10px }
+@keyframes radar-sweep { to { transform:rotate(360deg) } }
+.login { background:linear-gradient(145deg,#10201f,#0d1719 70%) }
+.login .brandmark { box-shadow:0 0 22px #50e4d433 }
+.login h1 { font-size:clamp(34px,4vw,52px); letter-spacing:-.07em }
+.login button { background:var(--terminal-green); border-color:var(--terminal-green); color:#092019; box-shadow:0 0 24px #8dffad2b }
+.login button:hover { filter:brightness(1.08); box-shadow:0 0 34px #8dffad55 }
+@media (prefers-reduced-motion: reduce) { .radar::after { animation:none } }
 @media(max-width:640px) {
   .soc-header { gap:22px }
   .soc-overview .metric>div { flex-wrap:wrap; gap:6px }
