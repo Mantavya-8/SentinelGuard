@@ -256,6 +256,15 @@ def test_global_search_is_authenticated_role_aware_and_redacts_raw_event(app):
     assert not any(item["kind"] == "user" for item in result.json["results"])
 
 
+def test_keyboard_triage_help_is_available(app):
+    client = app.test_client()
+    sign_in(client, "analyst")
+    page = client.get("/help")
+    assert page.status_code == 200
+    assert b'id="shortcut-help"' in page.data
+    assert b'j/k' in page.data
+
+
 def test_parsers():
     xml = b'<Events><Event><System><EventID>4625</EventID><Computer>HOST</Computer><TimeCreated SystemTime="2024-01-01T00:00:00Z"/></System><EventData><Data Name="IpAddress">192.0.2.2</Data></EventData></Event></Events>'
     row = list(records(io.BytesIO(xml), "xml"))[0]

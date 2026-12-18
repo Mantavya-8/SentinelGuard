@@ -33,6 +33,7 @@ document.addEventListener("click", (event) => {
   if (event.target.closest("[data-dismiss]")) event.target.closest(".notice").remove();
 });
 const dialog = document.querySelector("#jump");
+const shortcuts = document.querySelector("#shortcuts");
 const query = document.querySelector("#page-query");
 const results = document.querySelector("#page-results");
 const links = Array.from(document.querySelectorAll("nav .nav-item"));
@@ -92,6 +93,8 @@ function openSearch() {
 }
 document.querySelector("#open-search")?.addEventListener("click", openSearch);
 document.querySelector("[data-close]")?.addEventListener("click", () => dialog.close());
+document.querySelector("#shortcut-help")?.addEventListener("click", () => shortcuts?.showModal());
+document.querySelector("[data-close-shortcuts]")?.addEventListener("click", () => shortcuts?.close());
 query?.addEventListener("input", searchWorkspace);
 query?.addEventListener("keydown", (event) => {
   if (event.key === "Enter") results.querySelector("a")?.click();
@@ -104,6 +107,30 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && shell.classList.contains("nav-open")) {
     setMenu(false);
     menu.focus();
+  }
+  if (event.key === "?" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+    event.preventDefault();
+    shortcuts?.showModal();
+  }
+  if (shortcuts?.open || dialog?.open || ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+  if (event.key === "j" || event.key === "k") {
+    const rows = Array.from(document.querySelectorAll("main table tbody tr")).filter(
+      (row) => row.querySelector("a")
+    );
+    const currentRow = document.activeElement.closest("tr");
+    const index = rows.indexOf(currentRow);
+    const next = Math.max(0, Math.min(rows.length - 1, index + (event.key === "j" ? 1 : -1)));
+    rows[next]?.querySelector("a")?.focus();
+  }
+  if (event.key === "n") document.querySelector("textarea[name=note]")?.focus();
+  if (["a", "e", "c"].includes(event.key)) {
+    const form = document.querySelector("form[action*='/case/']");
+    const status = form?.querySelector("select[name=status]");
+    const wanted = {a: "Acknowledged", e: "Investigating", c: "Resolved"}[event.key];
+    if (status && Array.from(status.options).some((option) => option.value === wanted)) {
+      status.value = wanted;
+      status.focus();
+    }
   }
 });
 const bucketLabel = document.querySelector("#bucket-label");
