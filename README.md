@@ -70,7 +70,7 @@ For Windows event channels, run the Windows collector on Windows. See [collector
 
 ## Workflow demo
 
-The recording follows a synthetic Windows log from upload and detection through alert review, incident creation, and PDF export.
+An animated tour of the redesigned workspace: SOC overview, Event explorer, Alerts, Incidents and Reports.
 
 ![SentinelGuard workflow demo](docs/screenshots/workflow-demo.gif)
 
