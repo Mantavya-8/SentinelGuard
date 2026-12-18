@@ -30,6 +30,9 @@ docker compose up --build
 
 Open http://127.0.0.1:8080 and sign in with **demo-admin / DemoAdmin123!**.
 The SQLite database is kept in the `sentinelguard-data` volume.
+The first startup may take several seconds while the synthetic demo pack is
+loaded. Check readiness with `docker compose ps`; the service should show
+`healthy`.
 
 The container port is bound to loopback by default. To deliberately expose the
 demo on a LAN, set the bind address explicitly before starting it:
