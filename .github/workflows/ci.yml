@@ -18,3 +18,4 @@ jobs:
       - run: python -m ruff check .
       - run: python -m bandit -r app integrations
       - run: python -m pip_audit -r requirements.txt -r requirements-hermes.txt
+      - run: python -m scripts.smoke

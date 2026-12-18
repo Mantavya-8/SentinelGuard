@@ -1,10 +1,13 @@
-.PHONY: install test lint security audit smoke benchmark check
+.PHONY: install test coverage lint security audit smoke benchmark check
 
 install:
 	python -m pip install -r requirements-dev.txt -r requirements-hermes.txt
 
 test:
 	python -m pytest -q
+
+coverage:
+	python -m pytest -q --cov=app --cov-report=term-missing
 
 lint:
 	python -m ruff check .
@@ -21,4 +24,4 @@ smoke:
 benchmark:
 	python -m scripts.benchmark
 
-check: test lint security
+check: coverage lint security

@@ -4,4 +4,4 @@ ruff
 bandit
 pip-audit
 pre-commit
-pytest-cov
+pytest-cov>=7,<8
