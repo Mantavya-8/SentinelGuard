@@ -10,7 +10,7 @@ from werkzeug.security import generate_password_hash
 from app import create_app
 from app.collectors import poll, poll_syslog
 from app.db import backup, connect, db, migrate
-from app.detection import defaults, matches, rules
+from app.detection import defaults, matches, rule_hash, rules
 from app.ingest import ingest, remote_records
 from app.integrations import indicator, lookup, netguard_import
 from app.maintenance import demo_events, reset_demo, retain
@@ -281,6 +281,19 @@ def test_ingestion_reports_and_cases(app):
     with app.app_context():
         reset_demo(db())
         assert db().execute("SELECT count(*) FROM alerts").fetchone()[0] == 0
+
+
+def test_alerts_record_rule_hash(app):
+    with app.app_context():
+        conn = db()
+        ingest(conn, "synthetic:hash", "jsonl", remote_records([
+            {"host": "synthetic", "event_code": 4625, "src_ip": "192.0.2.10", "sequence": index}
+            for index in range(5)
+        ]))
+        row = conn.execute(
+            "SELECT rule_hash FROM alerts WHERE rule='windows-failures'"
+        ).fetchone()
+        assert row["rule_hash"] == rule_hash(defaults()["windows-failures"])
 
 
 def test_upload_xss_and_parse_errors(app):

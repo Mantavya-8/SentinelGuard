@@ -1,3 +1,4 @@
+import hashlib
 import json
 import logging
 from functools import lru_cache
@@ -44,6 +45,11 @@ def validate(rule):
     ):
         raise ValueError("Invalid exceptions")
     return rule
+
+
+def rule_hash(rule):
+    canonical = json.dumps(rule, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
 @lru_cache(maxsize=256)

@@ -80,6 +80,9 @@ MIGRATIONS = (
       SELECT id,asset_id,coalesce(cve,''),cvss,scanned,service,remediation FROM findings_previous;
     DROP TABLE findings_previous;
     """,
+    """
+    ALTER TABLE alerts ADD COLUMN rule_hash TEXT;
+    """,
 )
 
 

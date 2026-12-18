@@ -1,7 +1,7 @@
 import json
 import time
 
-from .detection import GROUPS, SEVERITIES, matches
+from .detection import GROUPS, SEVERITIES, matches, rule_hash
 
 CORRELATION = dict(id="login-after-failures", version=1, title="Successful login after repeated failures",
                    confidence=80, severity="high", technique="T1078", window=600)
@@ -23,10 +23,10 @@ def alert(conn, rule, group, events, ts, incident=False):
                      "last_seen=max(last_seen,?) WHERE id=?", (ts, ts, alert_id))
     else:
         alert_id = conn.execute(
-            """INSERT INTO alerts(rule,version,title,technique,severity,confidence,group_key,first_seen,last_seen)
-               VALUES(?,?,?,?,?,?,?,?,?)""",
+            """INSERT INTO alerts(rule,version,title,technique,severity,confidence,group_key,first_seen,last_seen,rule_hash)
+               VALUES(?,?,?,?,?,?,?,?,?,?)""",
             (rule["id"], rule["version"], rule["title"], rule["technique"], rule["severity"],
-             rule["confidence"], key, ts, ts)).lastrowid
+             rule["confidence"], key, ts, ts, rule_hash(rule))).lastrowid
         if rule["severity"] in ("high", "critical"):
             conn.execute("INSERT INTO notifications(alert_id,created) VALUES(?,?)",
                          (alert_id, int(time.time())))
