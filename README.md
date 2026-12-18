@@ -80,11 +80,23 @@ Captured from the running application with synthetic log data.
 
 **SOC overview**
 
-![SentinelGuard SOC overview showing event activity, alert severity, recent alerts and open incidents](docs/screenshots/soc-overview.png)
+![SentinelGuard SOC overview showing event activity, alert severity, recent alerts and open incidents](docs/screenshots/soc-overview-current.png)
 
-**Event explorer on mobile**
+**Event explorer**
 
-![SentinelGuard mobile event explorer showing log search, filters and event records](docs/screenshots/event-explorer-mobile.png)
+![SentinelGuard event explorer showing log search, filters and event records](docs/screenshots/event-explorer-current.png)
+
+**Alerts**
+
+![SentinelGuard alerts showing severity, detection rules and evidence](docs/screenshots/alerts-current.png)
+
+**Incidents**
+
+![SentinelGuard incidents showing case ownership and investigation status](docs/screenshots/incidents-current.png)
+
+**Reports**
+
+![SentinelGuard reports showing generated exports and report history](docs/screenshots/reports-current.png)
 
 ## Workflow
 
