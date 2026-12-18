@@ -151,9 +151,12 @@ def test_auth_and_navigation(app):
     client = app.test_client()
     assert client.get("/").status_code == 302
     assert client.post("/login", data={}).status_code == 400
-    response = sign_in(client)
+    sign_in(client)
+    response = client.get("/")
     cookies = response.headers["Set-Cookie"]
     assert "HttpOnly" in cookies and "SameSite=Lax" in cookies
+    assert b'class="top-nav"' in response.data
+    assert b"Investigate" in response.data
     for path in ("/", "/?live=1", "/list/events", "/list/alerts", "/list/incidents", "/list/assets",
                  "/list/users", "/list/errors", "/list/audit", "/list/sources", "/list/reports",
                  "/list/intelligence", "/list/notifications", "/rules", "/coverage", "/health",
