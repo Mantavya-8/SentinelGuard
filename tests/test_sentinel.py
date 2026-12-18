@@ -265,6 +265,28 @@ def test_keyboard_triage_help_is_available(app):
     assert b'j/k' in page.data
 
 
+def test_saved_views_are_private_and_reusable(app):
+    client = app.test_client()
+    sign_in(client, "analyst")
+    filters = json.dumps({"q": "search-host", "sort": "newest", "hours": "24",
+                          "severity": "", "status": ""})
+    response = client.post("/views", data={
+        "csrf": token(client), "name": "My host triage", "page": "events", "filters": filters
+    })
+    assert response.status_code == 302
+    with app.app_context():
+        view_id = db().execute(
+            "SELECT id FROM saved_views WHERE user_id=(SELECT id FROM users WHERE name='analyst')"
+        ).fetchone()[0]
+    response = client.get(f"/view/{view_id}")
+    assert response.status_code == 302
+    assert "q=search-host" in response.headers["Location"]
+
+    client = app.test_client()
+    sign_in(client, "viewer")
+    assert client.get(f"/view/{view_id}").status_code == 404
+
+
 def test_parsers():
     xml = b'<Events><Event><System><EventID>4625</EventID><Computer>HOST</Computer><TimeCreated SystemTime="2024-01-01T00:00:00Z"/></System><EventData><Data Name="IpAddress">192.0.2.2</Data></EventData></Event></Events>'
     row = list(records(io.BytesIO(xml), "xml"))[0]

@@ -11,9 +11,11 @@ from flask import (
     current_app,
     g,
     jsonify,
+    redirect,
     render_template,
     request,
     send_file,
+    url_for,
 )
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
@@ -24,9 +26,18 @@ from .detection import SEVERITIES, matches, rules, validate
 from .ingest import import_file, ingest, remote_records
 from .parsers import FORMATS, ip, normalize
 from .security import api_authorize, audit, require
-from .web import ALERT_STATES, CASE_STATES, dashboard_data, json_form, message, period
+from .web import (
+    ALERT_STATES,
+    CASE_STATES,
+    TABLES,
+    dashboard_data,
+    json_form,
+    message,
+    period,
+)
 
 operations = Blueprint("ops", __name__)
+VIEW_FILTERS = ("q", "sort", "hours", "severity", "status")
 REPORTS = ("Daily SOC summary", "Weekly security summary", "Incident investigation",
            "Threat detection", "Asset risk", "ATT&CK coverage", "Executive summary", "Technical analyst")
 PLAYBOOKS = {
@@ -56,6 +67,68 @@ def bad(error):
 def valid_source(name, kind):
     return (bool(re.fullmatch(r"[A-Za-z0-9_.:-]{1,80}", name)) and kind in FORMATS
             and not name.lower().startswith("synthetic:"))
+
+
+def view_filters(raw):
+    if not isinstance(raw, dict):
+        raise ValueError("Filters must be an object")
+    filters = {key: str(raw.get(key, "")).strip()[:150] for key in VIEW_FILTERS}
+    if filters["sort"] not in {"", "newest", "oldest"}:
+        raise ValueError("Invalid sort filter")
+    if filters["hours"] not in {"", "1", "24", "168", "720", "8760"}:
+        raise ValueError("Invalid lookback filter")
+    if filters["severity"] not in {"", "low", "medium", "high", "critical"}:
+        raise ValueError("Invalid severity filter")
+    return filters
+
+
+@operations.post("/views")
+@require("analyst")
+def save_view():
+    name, page = form("name", 80), form("page")
+    if not name or page not in TABLES or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 _.-]{0,79}", name):
+        abort(400, "Invalid saved view name or page")
+    try:
+        filters = view_filters(json.loads(request.form.get("filters", "{}")))
+    except (ValueError, RecursionError) as error:
+        bad(error)
+    now = int(time.time())
+    with db():
+        db().execute(
+            """INSERT INTO saved_views(user_id,name,page,filters,created,updated) VALUES(?,?,?,?,?,?)
+               ON CONFLICT(user_id,name) DO UPDATE SET page=excluded.page,filters=excluded.filters,
+               updated=excluded.updated""",
+            (g.user["id"], name, page, json.dumps(filters, sort_keys=True), now, now),
+        )
+        audit("view_save", name)
+    return message("Saved view updated", "web.listing", page=page, **filters)
+
+
+@operations.post("/views/delete")
+@require("analyst")
+def delete_view():
+    view_id = identifier()
+    with db():
+        deleted = db().execute("DELETE FROM saved_views WHERE id=? AND user_id=?",
+                               (view_id, g.user["id"])).rowcount
+        if not deleted:
+            abort(404)
+        audit("view_delete", view_id)
+    return message("Saved view deleted", "web.listing", page="events")
+
+
+@operations.get("/view/<int:view_id>")
+@require()
+def apply_view(view_id):
+    row = db().execute("SELECT page,filters FROM saved_views WHERE id=? AND user_id=?",
+                       (view_id, g.user["id"])).fetchone()
+    if row is None:
+        abort(404)
+    try:
+        filters = view_filters(json.loads(row["filters"]))
+    except (ValueError, RecursionError):
+        abort(404)
+    return redirect(url_for("web.listing", page=row["page"], **filters))
 
 
 @operations.route("/upload", methods=["GET", "POST"])

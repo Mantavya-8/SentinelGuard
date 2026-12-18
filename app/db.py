@@ -83,6 +83,15 @@ MIGRATIONS = (
     """
     ALTER TABLE alerts ADD COLUMN rule_hash TEXT;
     """,
+    """
+    CREATE TABLE saved_views (
+      id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      name TEXT NOT NULL, page TEXT NOT NULL, filters TEXT NOT NULL,
+      created INTEGER NOT NULL, updated INTEGER NOT NULL,
+      UNIQUE(user_id,name)
+    );
+    CREATE INDEX saved_views_user ON saved_views(user_id,updated DESC);
+    """,
 )
 
 

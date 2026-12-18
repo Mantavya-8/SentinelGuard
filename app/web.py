@@ -260,6 +260,13 @@ def search():
     return jsonify(results=search_results(db(), query, g.user["role"] == "admin"))
 
 
+def views_for(conn, user_id):
+    return [dict(row) for row in conn.execute(
+        "SELECT id,name,page,filters,updated FROM saved_views WHERE user_id=? ORDER BY updated DESC",
+        (user_id,)
+    )]
+
+
 @web.get("/list/<page>")
 @require()
 def listing(page):
@@ -288,10 +295,13 @@ def listing(page):
     tie = f",id {direction}" if sort not in {"id", "value"} else ""
     query = f"SELECT {columns} FROM {table}{where} ORDER BY {sort} {direction}{tie}"  # nosec B608
     rows = db().execute(query + " LIMIT ? OFFSET ?", (*args, PAGE + 1, (index - 1) * PAGE)).fetchall()
+    current_filters = dict(q=q, sort=request.args.get("sort", ""), hours=request.args.get("hours", ""),
+                           severity=request.args.get("severity", ""), status=request.args.get("status", ""))
     return render_template("list.html", page=page, rows=rows[:PAGE], fields=columns.split(","),
                            index=index, more=len(rows) > PAGE and index < 1000, q=q,
                            hours=request.args.get("hours", ""), sort=request.args.get("sort", ""),
-                           severity=request.args.get("severity", ""), status=request.args.get("status", ""))
+                           severity=request.args.get("severity", ""), status=request.args.get("status", ""),
+                           saved_views=views_for(db(), g.user["id"]), current_filters=current_filters)
 
 
 @web.get("/detail/<kind>/<int:item>")
