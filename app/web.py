@@ -7,6 +7,7 @@ from flask import (
     abort,
     flash,
     g,
+    jsonify,
     redirect,
     render_template,
     request,
@@ -195,6 +196,68 @@ def dashboard():
     ]
     return render_template("dashboard.html", data=dashboard_data(db(), period()), hours=period(),
                            providers=providers)
+
+
+def search_results(conn, query, include_users):
+    term = query.lower()
+    results = []
+
+    for row in conn.execute(
+        """SELECT id,host,username,src_ip,action,outcome FROM events
+           WHERE instr(lower(coalesce(host,'') || ' ' || coalesce(username,'') || ' ' ||
+                             coalesce(src_ip,'') || ' ' || coalesce(dst_ip,'') || ' ' ||
+                             coalesce(action,'')),?)>0
+           ORDER BY ts DESC,id DESC LIMIT 8""", (term,)
+    ):
+        label = row["host"] or row["username"] or row["src_ip"] or f"Event {row['id']}"
+        meta = " · ".join(value for value in (row["action"], row["outcome"], row["src_ip"]) if value)
+        results.append({"kind": "event", "label": label, "meta": meta,
+                        "href": url_for("web.detail", kind="events", item=row["id"])})
+
+    for row in conn.execute(
+        """SELECT id,title,severity,status,technique FROM alerts
+           WHERE instr(lower(title || ' ' || severity || ' ' || status || ' ' ||
+                             coalesce(technique,'')),?)>0
+           ORDER BY last_seen DESC,id DESC LIMIT 8""", (term,)
+    ):
+        results.append({
+            "kind": "alert", "label": row["title"],
+            "meta": " · ".join(value for value in (row["severity"], row["status"], row["technique"]) if value),
+            "href": url_for("web.detail", kind="alerts", item=row["id"]),
+        })
+
+    for row in conn.execute(
+        """SELECT id,hostname,ip,owner FROM assets
+           WHERE instr(lower(coalesce(hostname,'') || ' ' || coalesce(ip,'') || ' ' ||
+                             coalesce(owner,'')),?)>0
+           ORDER BY hostname LIMIT 8""", (term,)
+    ):
+        results.append({
+            "kind": "asset", "label": row["hostname"],
+            "meta": " · ".join(value for value in (row["ip"], row["owner"]) if value),
+            "href": url_for("web.detail", kind="assets", item=row["id"]),
+        })
+
+    if include_users:
+        for row in conn.execute(
+            """SELECT id,name,role FROM users
+               WHERE instr(lower(name || ' ' || role),?)>0
+               ORDER BY name LIMIT 8""", (term,)
+        ):
+            results.append({
+                "kind": "user", "label": row["name"], "meta": row["role"],
+                "href": url_for("web.listing", page="users", q=row["name"]),
+            })
+    return results[:20]
+
+
+@web.get("/search")
+@require()
+def search():
+    query = request.args.get("q", "").strip()[:120]
+    if len(query) < 2:
+        return jsonify(results=[])
+    return jsonify(results=search_results(db(), query, g.user["role"] == "admin"))
 
 
 @web.get("/list/<page>")

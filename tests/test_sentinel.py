@@ -234,6 +234,28 @@ def test_api(app, monkeypatch):
     assert client.post("/api/v1/read/events", headers=with_read).status_code == 405
 
 
+def test_global_search_is_authenticated_role_aware_and_redacts_raw_event(app):
+    with app.app_context():
+        ingest(db(), "search-source", "jsonl", remote_records([{
+            "host": "search-host", "username": "search-user",
+            "message": "secret raw evidence should not be returned",
+        }]))
+    client = app.test_client()
+    assert client.get("/search?q=search-host").status_code == 302
+    sign_in(client, "admin")
+    result = client.get("/search?q=search-host")
+    assert result.status_code == 200
+    assert result.json["results"][0]["kind"] == "event"
+    assert result.json["results"][0]["href"].startswith("/detail/events/")
+    assert "secret raw evidence" not in result.text
+
+    client = app.test_client()
+    sign_in(client, "viewer")
+    result = client.get("/search?q=admin")
+    assert result.status_code == 200
+    assert not any(item["kind"] == "user" for item in result.json["results"])
+
+
 def test_parsers():
     xml = b'<Events><Event><System><EventID>4625</EventID><Computer>HOST</Computer><TimeCreated SystemTime="2024-01-01T00:00:00Z"/></System><EventData><Data Name="IpAddress">192.0.2.2</Data></EventData></Event></Events>'
     row = list(records(io.BytesIO(xml), "xml"))[0]

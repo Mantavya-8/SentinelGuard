@@ -36,6 +36,18 @@ const dialog = document.querySelector("#jump");
 const query = document.querySelector("#page-query");
 const results = document.querySelector("#page-results");
 const links = Array.from(document.querySelectorAll("nav .nav-item"));
+let searchRequest = 0;
+function addResult(href, label, meta, kind) {
+  const link = document.createElement("a");
+  link.href = href;
+  link.className = "search-result";
+  const title = document.createElement("strong");
+  title.textContent = label;
+  const detail = document.createElement("small");
+  detail.textContent = [kind, meta].filter(Boolean).join(" · ");
+  link.append(title, detail);
+  results.append(link);
+}
 function filterPages() {
   results.replaceChildren();
   for (const link of links) {
@@ -45,7 +57,31 @@ function filterPages() {
       results.append(match);
     }
   }
-  if (!results.children.length) results.textContent = "No matching pages.";
+}
+async function searchWorkspace() {
+  filterPages();
+  const term = query.value.trim();
+  if (term.length < 2) {
+    if (!results.children.length) results.textContent = "Type at least two characters to search.";
+    return;
+  }
+  const requestId = ++searchRequest;
+  const status = document.createElement("p");
+  status.textContent = "Searching workspace…";
+  results.append(status);
+  try {
+    const response = await fetch("/search?q=" + encodeURIComponent(term), {
+      headers: {"Accept": "application/json"},
+    });
+    if (!response.ok) throw new Error("Search unavailable");
+    const data = await response.json();
+    if (requestId !== searchRequest) return;
+    status.remove();
+    for (const result of data.results) addResult(result.href, result.label, result.meta, result.kind);
+    if (!results.children.length) results.textContent = "No matching pages or records.";
+  } catch {
+    if (requestId === searchRequest) status.textContent = "Search unavailable. Try again.";
+  }
 }
 function openSearch() {
   if (!dialog || dialog.open) return;
@@ -56,7 +92,7 @@ function openSearch() {
 }
 document.querySelector("#open-search")?.addEventListener("click", openSearch);
 document.querySelector("[data-close]")?.addEventListener("click", () => dialog.close());
-query?.addEventListener("input", filterPages);
+query?.addEventListener("input", searchWorkspace);
 query?.addEventListener("keydown", (event) => {
   if (event.key === "Enter") results.querySelector("a")?.click();
 });
