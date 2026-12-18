@@ -61,7 +61,13 @@ def rules(conn, enabled_only=True):
     ruleset = dict(defaults())
     for row in conn.execute("SELECT * FROM rules"):
         if row["body"]:
-            ruleset[row["id"]] = json.loads(row["body"])
+            try:
+                candidate = validate(json.loads(row["body"]))
+            except (ValueError, TypeError, RecursionError) as error:
+                raise ValueError(f"Invalid rule override: {row['id']}") from error
+            if candidate["id"] != row["id"]:
+                raise ValueError(f"Invalid rule override: {row['id']}")
+            ruleset[row["id"]] = candidate
         if enabled_only and not row["enabled"]:
             ruleset.pop(row["id"], None)
     return ruleset

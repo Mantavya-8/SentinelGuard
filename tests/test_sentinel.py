@@ -10,7 +10,7 @@ from werkzeug.security import generate_password_hash
 from app import create_app
 from app.collectors import poll, poll_syslog
 from app.db import backup, connect, db, migrate
-from app.detection import defaults, matches
+from app.detection import defaults, matches, rules
 from app.ingest import ingest, remote_records
 from app.integrations import indicator, lookup, netguard_import
 from app.maintenance import demo_events, reset_demo, retain
@@ -55,6 +55,65 @@ def test_rule(rule_id, data):
 
 def test_rule_case_coverage():
     assert {name for name, _ in CASES} == set(defaults())
+
+
+def test_ingest_rolls_back_failed_batch_and_retry(tmp_path):
+    path = tmp_path / "rollback.sqlite3"
+    migrate(path)
+    conn = connect(path)
+
+    def broken_entries():
+        yield 1, {"host": "first"}, '{"host":"first"}', None
+        raise RuntimeError("synthetic stream failure")
+
+    try:
+        with pytest.raises(RuntimeError, match="synthetic stream failure"):
+            ingest(conn, "synthetic:rollback", "jsonl", broken_entries())
+        assert conn.execute("SELECT count(*) FROM sources").fetchone()[0] == 0
+        assert conn.execute("SELECT count(*) FROM events").fetchone()[0] == 0
+        assert ingest(conn, "synthetic:rollback", "jsonl", remote_records([{"host": "retry"}])) == {
+            "accepted": 1, "duplicates": 0, "errors": 0
+        }
+    finally:
+        conn.close()
+
+
+def test_migrations_are_idempotent_and_reject_newer_schema(tmp_path):
+    path = tmp_path / "migration.sqlite3"
+    migrate(path)
+    conn = connect(path)
+    try:
+        version = conn.execute("PRAGMA user_version").fetchone()[0]
+    finally:
+        conn.close()
+    migrate(path)
+    conn = connect(path)
+    try:
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == version
+    finally:
+        conn.close()
+    conn = connect(path)
+    try:
+        conn.execute("PRAGMA user_version=999")
+        conn.commit()
+    finally:
+        conn.close()
+    with pytest.raises(RuntimeError, match="newer SentinelGuard version"):
+        migrate(path)
+
+
+def test_malformed_persisted_rule_is_rejected(tmp_path):
+    path = tmp_path / "malformed-rule.sqlite3"
+    migrate(path)
+    conn = connect(path)
+    try:
+        conn.execute("INSERT INTO rules(id,enabled,body) VALUES(?,?,?)",
+                     ("broken", 1, json.dumps({"id": "broken"})))
+        conn.commit()
+        with pytest.raises(ValueError, match="Invalid rule"):
+            rules(conn)
+    finally:
+        conn.close()
 
 
 @pytest.mark.parametrize(("rule_id", "data"), CASES)
