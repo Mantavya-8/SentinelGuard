@@ -31,6 +31,18 @@ docker compose up --build
 Open http://127.0.0.1:8080 and sign in with **demo-admin / DemoAdmin123!**.
 The SQLite database is kept in the `sentinelguard-data` volume.
 
+The container port is bound to loopback by default. To deliberately expose the
+demo on a LAN, set the bind address explicitly before starting it:
+
+```
+$env:SENTINELGUARD_BIND_ADDRESS = "0.0.0.0"
+docker compose up --build
+```
+
+This is only appropriate for an isolated demonstration. The demo prints a
+warning at startup and uses a fixed credential; never expose it with real
+telemetry or reuse that password.
+
 ## Local seeded demo
 
 To run locally without Docker, use the included synthetic dataset:

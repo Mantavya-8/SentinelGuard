@@ -6,6 +6,7 @@ Run from the project root:
 Optional overrides:
     SENTINELGUARD_INSTANCE=...   use a different instance directory
     SENTINELGUARD_DEMO_PORT=...  use a different port (default 8083)
+    SENTINELGUARD_DEMO_HOST=...  bind host (default 127.0.0.1)
 
 Demo login: demo-admin / DemoAdmin123!
 """
@@ -32,6 +33,21 @@ HOST = os.getenv("SENTINELGUARD_DEMO_HOST", "127.0.0.1")
 PORT = int(os.getenv("SENTINELGUARD_DEMO_PORT", "8083"))
 PASSWORD = "DemoAdmin123!"
 KINDS = {"linux_syslog.log": "linux", "web_server_access.log": "web"}
+
+print(
+    "\n"
+    "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n"
+    "WARNING: SentinelGuard demo mode uses synthetic data and a fixed demo\n"
+    "         credential. Do not use it for production or real telemetry.\n"
+    "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
+    flush=True,
+)
+if HOST not in {"127.0.0.1", "localhost", "::1"}:
+    print(
+        f"WARNING: Demo is listening on {HOST}; LAN exposure was explicitly enabled.\n"
+        "         Restrict access with a firewall and never reuse the demo password.",
+        flush=True,
+    )
 
 app = create_app({
     "DATABASE": str(INSTANCE / "sentinel.sqlite3"),
