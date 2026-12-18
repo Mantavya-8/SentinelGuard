@@ -9,6 +9,7 @@ import click
 from flask import current_app
 from werkzeug.security import generate_password_hash
 
+from .config import env_int
 from .db import backup, connect, db, migrate
 from .ingest import import_file, ingest, remote_records
 from .security import audit
@@ -164,7 +165,7 @@ def serve(app):
             configured = os.getenv("SENTINELGUARD_SYSLOG_PORT")
             if configured:
                 try:
-                    listener = open_syslog(int(configured))
+                    listener = open_syslog(env_int("SENTINELGUARD_SYSLOG_PORT", 514, 1, 65535))
                 except (ValueError, OSError, OverflowError):
                     LOG.exception("Could not start optional localhost syslog")
             while not stop.is_set():
@@ -186,7 +187,7 @@ def serve(app):
                 listener.close()
 
     server = create_server(app, host="127.0.0.1",
-                           port=int(os.getenv("SENTINELGUARD_PORT", "8080")), threads=4,
+                           port=env_int("SENTINELGUARD_PORT", 8080, 1, 65535), threads=4,
                            max_request_body_size=app.config["MAX_CONTENT_LENGTH"])
     worker = threading.Thread(target=run_collectors, name="file-collector", daemon=True)
     worker.start()

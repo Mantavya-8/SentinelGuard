@@ -65,10 +65,14 @@ def upload():
         file = request.files.get("log")
         name, kind = form("name", 80), form("kind")
         if not file or not valid_source(name, kind):
+            with db():
+                audit("upload_rejected", "invalid source or format")
             abort(400, "Select a file and a valid source name and format")
         try:
             result = import_file(db(), file.stream, name, kind)
         except ValueError as error:
+            with db():
+                audit("upload_rejected", "ingestion validation failed")
             bad(error)
         with db():
             audit("upload", f"{name} {result}")

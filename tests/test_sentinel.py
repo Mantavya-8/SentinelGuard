@@ -40,6 +40,13 @@ def sign_in(client, role="admin"):
     return response
 
 
+def test_invalid_upload_configuration_has_actionable_error(monkeypatch, tmp_path):
+    monkeypatch.setenv("SENTINELGUARD_UPLOAD_MIB", "not-a-size")
+    with pytest.raises(ValueError, match="SENTINELGUARD_UPLOAD_MIB"):
+        create_app({"TESTING": True, "SECRET_KEY": "testing-only",
+                    "DATABASE": str(tmp_path / "invalid-config.sqlite3")})
+
+
 def token(client):
     response = client.get("/login")
     return re.search(rb'name="csrf" value="([^"]+)"', response.data)[1].decode()
@@ -195,10 +202,27 @@ def test_api(app, monkeypatch):
     monkeypatch.setenv("SENTINELGUARD_INGEST_TOKEN", ingest_token)
     monkeypatch.setenv("SENTINELGUARD_READ_TOKEN", read_token)
     path = "/api/v1/ingest"
-    assert client.post(path).status_code == 401
-    assert client.post(path, json={}, headers={"Authorization": "Bearer " + read_token}).status_code == 401
+    unauthorized = client.post(path)
+    assert unauthorized.status_code == 401
+    assert unauthorized.json == {
+        "error": {"code": "unauthorized", "message": "Authentication required"}
+    }
+    with app.app_context():
+        audit_detail = db().execute(
+            "SELECT detail FROM audit WHERE action='api_error' ORDER BY id DESC LIMIT 1"
+        ).fetchone()[0]
+        assert "/api/v1/ingest 401:unauthorized" in audit_detail
+        assert ingest_token not in audit_detail
+    wrong_scope = client.post(path, json={}, headers={"Authorization": "Bearer " + read_token})
+    assert wrong_scope.status_code == 401
+    assert wrong_scope.json["error"]["code"] == "unauthorized"
     headers = {"Authorization": "Bearer " + ingest_token}
-    assert client.post(path, json={"source": "host", "events": []}, headers=headers).status_code == 400
+    invalid = client.post(path, json={"source": "host", "events": []}, headers=headers)
+    assert invalid.status_code == 400
+    assert invalid.json["error"]["code"] == "invalid_request"
+    wrong_method = client.get(path)
+    assert wrong_method.status_code == 405
+    assert wrong_method.json["error"]["code"] == "method_not_allowed"
     body = {"source": "host", "events": [{"host": "abc", "message": "sensitive log"}]}
     assert client.post(path, json=body, headers=headers).json["accepted"] == 1
     assert client.post(path, json=body, headers=headers).json["duplicates"] == 1
@@ -272,6 +296,18 @@ def test_upload_xss_and_parse_errors(app):
         assert conn.execute("SELECT count(*) FROM events").fetchone()[0] == 1
     page = client.get("/list/events")
     assert b"&lt;script&gt;untrusted" in page.data and b"<script>untrusted" not in page.data
+
+
+def test_rejected_upload_is_audited_without_request_content(app):
+    client = app.test_client()
+    sign_in(client, "analyst")
+    response = client.post("/upload", data={"csrf": token(client), "name": "invalid name", "kind": "jsonl"})
+    assert response.status_code == 400
+    with app.app_context():
+        row = db().execute(
+            "SELECT detail FROM audit WHERE action='upload_rejected' ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+        assert row["detail"] == "invalid source or format"
 
 
 def test_collector_and_backup(app, tmp_path):

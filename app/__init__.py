@@ -3,10 +3,12 @@ import secrets
 from datetime import UTC, datetime
 from pathlib import Path
 
-from flask import Flask
+from flask import Flask, request
+from werkzeug.exceptions import HTTPException
 
+from .config import env_int
 from .db import close, migrate
-from .security import csrf, headers, load_identity, login_manager
+from .security import api_error, csrf, headers, load_identity, login_manager
 
 
 def create_app(config=None):
@@ -16,7 +18,7 @@ def create_app(config=None):
     app.config.from_mapping(
         DATABASE=str(Path(app.instance_path) / "sentinel.sqlite3"),
         SECRET_KEY=os.getenv("SENTINELGUARD_SECRET"),
-        MAX_CONTENT_LENGTH=int(os.getenv("SENTINELGUARD_UPLOAD_MIB", "16")) * 1024 * 1024,
+        MAX_CONTENT_LENGTH=env_int("SENTINELGUARD_UPLOAD_MIB", 16, 1, 128) * 1024 * 1024,
         MAX_FORM_MEMORY_SIZE=256 * 1024,
         MAX_FORM_PARTS=12,
         SESSION_COOKIE_HTTPONLY=True,
@@ -47,6 +49,12 @@ def create_app(config=None):
             raise RuntimeError("Invalid instance session key")
     migrate(app.config["DATABASE"])
     app.teardown_appcontext(close)
+    @app.errorhandler(HTTPException)
+    def handle_http_error(error):
+        if request.path.startswith("/api/v1/"):
+            return api_error(error)
+        return error
+
     login_manager.init_app(app)
     app.before_request(load_identity)
     app.after_request(headers)

@@ -1,12 +1,14 @@
 import hmac
+import logging
 import os
 import time
 from functools import wraps
 from typing import Any, Callable
 
-from flask import abort, current_app, g, redirect, request, url_for
+from flask import abort, current_app, g, jsonify, redirect, request, url_for
 from flask_login import LoginManager, UserMixin, current_user
 from flask_wtf.csrf import generate_csrf, validate_csrf
+from werkzeug.exceptions import HTTPException
 from wtforms.validators import ValidationError
 
 from .db import db
@@ -14,6 +16,7 @@ from .db import db
 ROLES = {"viewer": 0, "analyst": 1, "admin": 2}
 CSRF_FIELD = "csrf"
 login_manager = LoginManager()
+LOG = logging.getLogger(__name__)
 
 
 class Account(UserMixin):
@@ -86,6 +89,27 @@ def api_authorize(scope: str) -> None:
     if len(token) < 32 or not hmac.compare_digest(value, ("Bearer " + token).encode()):
         abort(401)
     limit(scope + ":" + str(request.remote_addr), 60)
+
+
+def api_error(error: HTTPException):
+    messages = {
+        400: ("invalid_request", "Invalid request"),
+        401: ("unauthorized", "Authentication required"),
+        403: ("forbidden", "Forbidden"),
+        404: ("not_found", "Not found"),
+        405: ("method_not_allowed", "Method not allowed"),
+        413: ("payload_too_large", "Payload too large"),
+        429: ("rate_limited", "Rate limit exceeded"),
+    }
+    code, default = messages.get(error.code, ("http_error", "Request failed"))
+    detail = str(error.description)[:200] if error.code in {400, 413, 429} else default
+    try:
+        with db():
+            audit("api_error", f"{request.method} {request.path} {error.code}:{code}", "api-client")
+    except Exception:
+        LOG.exception("could not record API error audit event",
+                      extra={"path": request.path, "status": error.code, "error_code": code})
+    return jsonify(error={"code": code, "message": detail}), error.code
 
 
 def headers(response: Any) -> Any:

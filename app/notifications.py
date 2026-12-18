@@ -7,6 +7,8 @@ from urllib.parse import urlsplit
 
 import requests
 
+from .config import env_int
+
 
 def dispatch(conn):
     webhook = os.getenv("SENTINELGUARD_WEBHOOK_URL", "")
@@ -68,7 +70,7 @@ def deliver(channel, destination, alert_id, level):
     message["From"], message["To"] = sender, recipient
     message["Subject"] = f"SentinelGuard {level} alert"
     message.set_content(f"Review SentinelGuard alert #{alert_id}.")
-    with smtplib.SMTP_SSL(destination, int(os.getenv("SENTINELGUARD_SMTP_PORT", "465")), timeout=5,
+    with smtplib.SMTP_SSL(destination, env_int("SENTINELGUARD_SMTP_PORT", 465, 1, 65535), timeout=5,
                          context=ssl.create_default_context()) as smtp:
         username = os.getenv("SENTINELGUARD_SMTP_USER")
         if username:
