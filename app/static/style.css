@@ -1,13 +1,13 @@
 * { box-sizing: border-box }
 :root {
   color-scheme: dark;
-  --canvas: #080d12; --rail: #0c1518; --surface: #101b1d; --field: #0a1316;
-  --border: #263b3d; --line: #1c2d2f; --ink: #e7f4ee; --muted: #91aaa2;
-  --terminal-green: #8dffad; --terminal-cyan: #50e4d4; --accent: var(--terminal-green);
-  --cyan: var(--terminal-cyan); --blue: #4e9eff; --good: #68e0a8;
-  --amber: #f2c46f; --red: #ff8290; --severity-critical: #ff8290;
+  --canvas: #050708; --rail: #080b0c; --surface: #0b1011; --field: #080d0e;
+  --border: #1d2928; --line: #16201f; --ink: #edf5f0; --muted: #8c9d98;
+  --terminal-green: #71f1b7; --terminal-cyan: #65d9df; --accent: var(--terminal-green);
+  --cyan: var(--terminal-cyan); --blue: #72c9ed; --good: #71f1b7;
+  --amber: #f1c979; --red: #ff8290; --severity-critical: #ff8290;
   --severity-high: #ffab79; --severity-medium: #f2c46f; --severity-low: #82bcfc;
-  --radius: 8px; --rail-width: 230px; --shadow: 0 10px 30px #0005;
+  --radius: 12px; --rail-width: 222px; --shadow: 0 18px 50px #0007;
   font: 14px/1.5 "Segoe UI",system-ui,sans-serif;
 }
 [data-theme="light"] {
@@ -37,15 +37,15 @@
 [data-theme="light"] .soc-overview .metric { background:linear-gradient(150deg,#f7fbff,#fff 72%) }
 [data-theme="light"] .soc-overview .panel { background:linear-gradient(155deg,#fff,#f7fafc 70%) }
 body { margin: 0; background:
-  radial-gradient(circle at 80% -10%,#1c5b4a2b,transparent 32rem),
-  radial-gradient(circle at 15% 100%,#16485b20,transparent 30rem),
+  radial-gradient(circle at 84% -10%,#1c654624,transparent 34rem),
+  radial-gradient(circle at 10% 75%,#123c3820,transparent 30rem),
   var(--canvas); color: var(--ink) }
 a { color: var(--accent); text-decoration: none }
 a:hover { text-decoration: underline }
 button,input,select,textarea { font: inherit }
-button,.button { display: inline-flex; align-items:center; justify-content:center; gap:7px; min-height:36px; border:1px solid #4885dc; border-radius:6px; padding:6px 13px; background:#235faf; color:white; font-weight:600; cursor:pointer }
+button,.button { display: inline-flex; align-items:center; justify-content:center; gap:7px; min-height:36px; border:1px solid #4ad9a3; border-radius:8px; padding:7px 14px; background:#65e9ae; color:#07100d; font-weight:650; cursor:pointer }
 button:hover,.button:hover { filter:brightness(1.13); text-decoration:none }
-.secondary,.quick,.icon-button { background:var(--surface); border-color:var(--border); color:var(--ink) }
+.secondary,.quick,.icon-button { background:#0c1314cc; border-color:var(--border); color:var(--ink) }
 .icon-button { width:34px; min-height:34px; padding:5px; display:inline-grid; place-items:center; border:1px solid var(--border); border-radius:6px }
 .icon-button[aria-pressed="true"] { background:var(--accent); color:#fff }
 .icon { width:17px; height:17px; stroke:currentColor; stroke-width:1.75; fill:none; stroke-linecap:round; stroke-linejoin:round; flex:none; vertical-align:middle }
@@ -137,26 +137,26 @@ td time { white-space:nowrap; font-size:12px; font-variant-numeric:tabular-nums 
 .soc-header {
   align-items:flex-end;
   padding:clamp(20px,3.4vw,48px);
-  min-height:248px;
+  min-height:286px;
   position:relative;
   overflow:hidden;
-  border:1px solid #3f7568;
-  border-radius:12px;
+  border:1px solid #34554b;
+  border-radius:18px;
   background:
     radial-gradient(circle at 88% 42%,#76ffb526 0 1px,transparent 2px),
-    radial-gradient(ellipse at 92% 0%,#1d8a6b80,transparent 52%),
-    linear-gradient(105deg,#0d2423 0%,#10252a 54%,#12231f 100%);
+    radial-gradient(ellipse at 92% 0%,#1d8a6b66,transparent 52%),
+    linear-gradient(105deg,#0a1515 0%,#0c1718 54%,#101b17 100%);
   box-shadow:inset 0 1px #b2ffe522,0 18px 50px #0005;
 }
 .soc-header::before { content:""; position:absolute; inset:0; opacity:.35; pointer-events:none; background:linear-gradient(90deg,transparent 0 49.5%,#a2ffe00b 49.5% 50%,transparent 50%),linear-gradient(0deg,transparent 0 49.5%,#a2ffe00b 49.5% 50%,transparent 50%); background-size:42px 42px }
 .soc-header::after { content:"LIVE / LOCAL TELEMETRY"; position:absolute; right:clamp(20px,3.4vw,48px); top:22px; color:var(--terminal-green); font:600 10px/1 Consolas,monospace; letter-spacing:.16em; opacity:.8 }
-.soc-header h1 { position:relative; font-size:clamp(42px,5.7vw,82px); font-weight:720; letter-spacing:-.075em; line-height:.95; text-shadow:0 0 28px #8dffad22 }
+.soc-header h1 { position:relative; font-size:clamp(42px,5.7vw,82px); font-weight:720; letter-spacing:-.075em; line-height:.95; text-shadow:0 0 28px #8dffad22; max-width:8ch }
 .soc-header p { max-width:42ch; color:#b2c9cf }
 .soc-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:20px }
 .soc-actions .button:first-child { background:var(--terminal-green); border-color:var(--terminal-green); color:#08231e; box-shadow:0 0 24px #8dffad33 }
 .soc-header .secondary { background:#10262c; border-color:#40605f }
-.soc-overview .metrics>.metric,.soc-overview .panel { border-radius:10px }
-.soc-overview .metric { --metric-color:#91baff; background:linear-gradient(145deg,#15252a,#101a1d 72%); position:relative; overflow:hidden }
+.soc-overview .metrics>.metric,.soc-overview .panel { border-radius:16px }
+.soc-overview .metric { --metric-color:#91baff; background:linear-gradient(145deg,#101718,#0a1011 72%); position:relative; overflow:hidden }
 .soc-overview .metric::after { content:""; position:absolute; width:120px; height:120px; right:-65px; top:-70px; border:1px solid color-mix(in srgb,var(--metric-color) 24%,transparent); border-radius:50%; box-shadow:0 0 0 18px color-mix(in srgb,var(--metric-color) 4%,transparent),0 0 0 36px color-mix(in srgb,var(--metric-color) 3%,transparent) }
 .soc-overview .metric-total { --metric-color:var(--cyan) }
 .soc-overview .metric-open { --metric-color:#ffc287 }
@@ -169,7 +169,7 @@ td time { white-space:nowrap; font-size:12px; font-variant-numeric:tabular-nums 
   background:color-mix(in srgb,var(--metric-color) 11%,transparent);
 }
 .soc-overview .metric strong,.severity-total strong { font-size:clamp(30px,3.1vw,46px); font-weight:650 }
-.soc-overview .panel { background:linear-gradient(155deg,#15252a,#101a1d 70%) }
+.soc-overview .panel { background:linear-gradient(155deg,#101718,#0a1011 70%) }
 .soc-overview .plot { height:clamp(155px,17vw,225px) }
 .soc-overview .plot-inner { min-width:0 }
 .soc-overview .line { stroke-width:2.5 }
@@ -227,7 +227,7 @@ td time { white-space:nowrap; font-size:12px; font-variant-numeric:tabular-nums 
 }
 
 /* Signature: a quiet instrument panel, not a generic card grid. */
-.login-layout { box-shadow:0 24px 80px #0008,0 0 0 1px #7effb21a; border-color:#2f5b51 }
+.login-layout { box-shadow:0 24px 80px #0008,0 0 0 1px #7effb21a; border-color:#2f5b51; border-radius:18px }
 .login-art { position:relative; isolation:isolate; overflow:hidden; background:
   radial-gradient(circle at 50% 58%,#8dffad12,transparent 25%),
   linear-gradient(#80e9c50b 1px,transparent 1px),
@@ -245,7 +245,7 @@ td time { white-space:nowrap; font-size:12px; font-variant-numeric:tabular-nums 
 .radar i { border-color:#56d8cb55 }
 .signal-readout { position:absolute; bottom:24px; left:clamp(24px,5vw,58px); right:clamp(24px,5vw,58px); display:flex; justify-content:space-between; color:#67978e; font:10px Consolas,monospace; letter-spacing:.08em; border-top:1px solid #6ee0c42e; padding-top:10px }
 @keyframes radar-sweep { to { transform:rotate(360deg) } }
-.login { background:linear-gradient(145deg,#10201f,#0d1719 70%) }
+.login { background:linear-gradient(145deg,#0d1716,#080d0e 70%) }
 .login .brandmark { box-shadow:0 0 22px #50e4d433 }
 .login h1 { font-size:clamp(34px,4vw,52px); letter-spacing:-.07em }
 .login button { background:var(--terminal-green); border-color:var(--terminal-green); color:#092019; box-shadow:0 0 24px #8dffad2b }
