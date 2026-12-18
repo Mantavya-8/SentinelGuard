@@ -303,6 +303,16 @@ def test_live_event_feed_is_authenticated_bounded_and_filterable(app):
     assert client.get("/events/live?severity=critical").json["events"] == []
 
 
+def test_terminal_design_tokens_are_documented():
+    css = Path("app/static/style.css").read_text(encoding="utf-8")
+    design = Path("docs/UI_DESIGN.md").read_text(encoding="utf-8")
+    assert "--terminal-green" in css
+    assert "--severity-critical" in css
+    assert "@media (prefers-reduced-motion: reduce)" in css
+    assert "Saved views" in design
+    assert "Focus states" in design
+
+
 def test_parsers():
     xml = b'<Events><Event><System><EventID>4625</EventID><Computer>HOST</Computer><TimeCreated SystemTime="2024-01-01T00:00:00Z"/></System><EventData><Data Name="IpAddress">192.0.2.2</Data></EventData></Event></Events>'
     row = list(records(io.BytesIO(xml), "xml"))[0]
