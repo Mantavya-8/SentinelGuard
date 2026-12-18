@@ -260,6 +260,27 @@ def search():
     return jsonify(results=search_results(db(), query, g.user["role"] == "admin"))
 
 
+@web.get("/events/live")
+@require()
+def live_events():
+    severity = request.args.get("severity", "")
+    if severity not in {"", "low", "medium", "high", "critical"}:
+        abort(400, "Invalid severity")
+    after = max(0, request.args.get("after", 0, type=int))
+    if severity:
+        rows = db().execute(
+            """SELECT id,ts,host,action,severity,message FROM events
+               WHERE id>? AND severity=? ORDER BY id LIMIT ?""",
+            (after, severity, 50),
+        ).fetchall()
+    else:
+        rows = db().execute(
+            """SELECT id,ts,host,action,severity,message FROM events
+               WHERE id>? ORDER BY id LIMIT ?""", (after, 50)
+        ).fetchall()
+    return jsonify(events=[dict(row) for row in rows])
+
+
 def views_for(conn, user_id):
     return [dict(row) for row in conn.execute(
         "SELECT id,name,page,filters,updated FROM saved_views WHERE user_id=? ORDER BY updated DESC",
@@ -320,11 +341,13 @@ def detail(kind, item):
     timeline = []
     findings = []
     statuses = ()
+    technique = None
     if kind == "alerts":
         related = conn.execute("SELECT e.id,e.ts,e.host,e.message FROM evidence x JOIN events e ON e.id=x.event_id "
                                "WHERE x.alert_id=? ORDER BY e.ts LIMIT 100", (item,)).fetchall()
         timeline = conn.execute("SELECT * FROM timeline WHERE alert_id=? ORDER BY ts,id LIMIT 200", (item,)).fetchall()
         statuses = ALERT_STATES
+        technique = TECHNIQUES.get(values.get("technique"))
     elif kind == "incidents":
         related = conn.execute("SELECT id,title,severity,status FROM alerts WHERE incident_id=? LIMIT 100",
                                (item,)).fetchall()
@@ -336,7 +359,7 @@ def detail(kind, item):
         findings = conn.execute("SELECT * FROM findings WHERE asset_id=? ORDER BY cvss DESC LIMIT 100", (item,)).fetchall()
         values["risk"] = asset_risk(conn, item)
     return render_template("detail.html", kind=kind, item=item, values=values, related=related,
-                           timeline=timeline, statuses=statuses, findings=findings)
+                           timeline=timeline, statuses=statuses, findings=findings, technique=technique)
 
 
 def asset_risk(conn, item):

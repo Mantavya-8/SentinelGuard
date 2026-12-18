@@ -186,3 +186,47 @@ document.querySelector("#rule-search")?.addEventListener("input", (event) => {
   }
   document.querySelector("#no-rules").hidden = visible > 0;
 });
+
+const liveEvents = document.querySelector("#live-events");
+const liveToggle = document.querySelector("#live-toggle");
+const liveSeverity = document.querySelector("#live-severity");
+let liveAfter = 0;
+let livePaused = false;
+function renderLiveEvent(event) {
+  const item = document.createElement("article");
+  item.className = "live-event";
+  const heading = document.createElement("strong");
+  heading.textContent = `${event.host || "unknown host"} · ${event.action || "observed"}`;
+  const meta = document.createElement("small");
+  meta.textContent = `${event.severity || "info"} · ${event.message || ""}`;
+  item.append(heading, meta);
+  liveEvents.prepend(item);
+}
+async function pollLiveEvents() {
+  if (!liveEvents || livePaused) return;
+  const severity = liveSeverity?.value || "";
+  const response = await fetch(`/events/live?after=${liveAfter}&severity=${encodeURIComponent(severity)}`);
+  if (!response.ok) return;
+  const data = await response.json();
+  for (const event of data.events) {
+    liveAfter = Math.max(liveAfter, event.id);
+    renderLiveEvent(event);
+  }
+  while (liveEvents.children.length > 50) liveEvents.lastElementChild.remove();
+  if (data.events.length && liveEvents.querySelector(".empty")) liveEvents.querySelector(".empty").remove();
+}
+liveToggle?.addEventListener("click", () => {
+  livePaused = !livePaused;
+  liveToggle.textContent = livePaused ? "Resume stream" : "Pause stream";
+  liveToggle.setAttribute("aria-pressed", String(livePaused));
+  if (!livePaused) pollLiveEvents();
+});
+liveSeverity?.addEventListener("change", () => {
+  liveAfter = 0;
+  liveEvents.replaceChildren();
+  pollLiveEvents();
+});
+if (liveEvents) {
+  pollLiveEvents();
+  window.setInterval(pollLiveEvents, 5000);
+}

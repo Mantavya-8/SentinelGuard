@@ -36,6 +36,6 @@
 <dialog id="jump"><div class="dialog-head"><h2>Find anything</h2><button class="icon-button" aria-label="Close search" data-close>{{ icon('x') }}</button></div><label>Page, alert, host, IP or user<input type="search" autocomplete="off" id="page-query"></label><div id="page-results" aria-live="polite"></div></dialog>
 <dialog id="shortcuts" aria-labelledby="shortcut-title"><div class="dialog-head"><h2 id="shortcut-title">Keyboard shortcuts</h2><button class="icon-button" aria-label="Close keyboard shortcuts" data-close-shortcuts>{{ icon('x') }}</button></div><dl class="shortcut-list"><dt>Ctrl K</dt><dd>Find anything</dd><dt>j/k</dt><dd>Move through records</dd><dt>a</dt><dd>Choose Acknowledged</dd><dt>e</dt><dd>Choose Investigating</dd><dt>c</dt><dd>Choose Resolved or Closed</dd><dt>n</dt><dd>Focus analyst note</dd><dt>?</dt><dd>Show this help</dd></dl><p>Shortcuts never submit a change automatically.</p></dialog>
 {% endif %}
-<main id="main" tabindex="-1">
+<main id="main" tabindex="-1" {% if live and page == 'events' %}data-live-events="1"{% endif %}>
 {% for item in get_flashed_messages() %}<div class="notice" role="status">{{ icon('circle-check') }}<span>{{ item }}</span><button class="icon-button js-only" aria-label="Dismiss notification" data-dismiss>{{ icon('x') }}</button></div>{% endfor %}
 {% block content %}{% endblock %}</main>{% if g.user %}</div>{% endif %}</div></body></html>

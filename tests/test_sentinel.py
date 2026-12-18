@@ -287,6 +287,22 @@ def test_saved_views_are_private_and_reusable(app):
     assert client.get(f"/view/{view_id}").status_code == 404
 
 
+def test_live_event_feed_is_authenticated_bounded_and_filterable(app):
+    with app.app_context():
+        ingest(db(), "live-source", "jsonl", remote_records([
+            {"host": "live-host", "action": "observe", "severity": "high",
+             "message": "live event"}
+        ]))
+    client = app.test_client()
+    assert client.get("/events/live").status_code == 302
+    sign_in(client, "viewer")
+    result = client.get("/events/live?severity=high")
+    assert result.status_code == 200
+    assert result.json["events"][0]["host"] == "live-host"
+    assert result.json["events"][0]["message"] == "live event"
+    assert client.get("/events/live?severity=critical").json["events"] == []
+
+
 def test_parsers():
     xml = b'<Events><Event><System><EventID>4625</EventID><Computer>HOST</Computer><TimeCreated SystemTime="2024-01-01T00:00:00Z"/></System><EventData><Data Name="IpAddress">192.0.2.2</Data></EventData></Event></Events>'
     row = list(records(io.BytesIO(xml), "xml"))[0]
@@ -322,7 +338,12 @@ def test_ingestion_reports_and_cases(app):
     client = app.test_client()
     sign_in(client, "analyst")
     for path in ("/", f"/detail/alerts/{alert}", f"/detail/incidents/{case}"):
-        assert client.get(path).status_code == 200
+        response = client.get(path)
+        assert response.status_code == 200
+        if path.endswith(f"/alerts/{alert}"):
+            assert b"Detection provenance" in response.data
+            assert b"Rule hash" in response.data
+            assert b"MITRE ATT&amp;CK" in response.data
     assert client.post("/case/incidents", data={"csrf": token(client), "id": case, "status": "Closed"}).status_code == 400
     assert client.post("/case/incidents", data={"csrf": token(client), "id": case, "status": "Triage"}).status_code == 302
     for fmt in ("pdf", "csv", "json"):
