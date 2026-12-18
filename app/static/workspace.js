@@ -230,3 +230,66 @@ if (liveEvents) {
   pollLiveEvents();
   window.setInterval(pollLiveEvents, 5000);
 }
+
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const revealItems = document.querySelectorAll(".page-head,.panel,.metric,.pipeline-panel");
+if (reduceMotion || !("IntersectionObserver" in window)) {
+  revealItems.forEach((item) => item.classList.add("is-visible"));
+} else {
+  const revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-visible");
+      observer.unobserve(entry.target);
+    });
+  }, {threshold: 0.08});
+  revealItems.forEach((item, index) => {
+    item.classList.add("reveal");
+    item.style.transitionDelay = `${Math.min(index * 60, 360)}ms`;
+    revealObserver.observe(item);
+  });
+}
+
+function countUp(element) {
+  const target = Number(element.dataset.count);
+  if (!Number.isFinite(target) || reduceMotion) return;
+  const start = performance.now();
+  const duration = 700;
+  const frame = (now) => {
+    const progress = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    element.textContent = Math.round(target * eased).toLocaleString();
+    if (progress < 1) requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+const countItems = document.querySelectorAll("[data-count]");
+if (countItems.length) {
+  if (reduceMotion || !("IntersectionObserver" in window)) {
+    countItems.forEach((item) => countUp(item));
+  } else {
+    const countObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        countUp(entry.target);
+        observer.unobserve(entry.target);
+      });
+    }, {threshold: 0.5});
+    countItems.forEach((item) => countObserver.observe(item));
+  }
+}
+
+document.querySelectorAll("[role=tab]").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    const group = tab.closest("[role=tablist]");
+    group?.querySelector("[aria-selected=true]")?.setAttribute("aria-selected", "false");
+    tab.setAttribute("aria-selected", "true");
+  });
+  tab.addEventListener("keydown", (event) => {
+    if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    const tabs = [...tab.closest("[role=tablist]").querySelectorAll("[role=tab]")];
+    const next = tabs[(tabs.indexOf(tab) + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
+    next.focus();
+    next.click();
+  });
+});

@@ -3,7 +3,7 @@
 <div class="soc-overview">
   <header class="page-head soc-header">
     <div>
-      <h1>SOC overview</h1>
+      <h1>SOC <span class="accent-word">overview</span></h1>
       <p>Monitor telemetry and triage alerts across your environment.</p>
       <div class="soc-actions">
         <a class="button" href="{{ url_for('web.listing', page='alerts', hours=hours) }}">{{ icon('bell-ring') }} Review alerts</a>
@@ -24,6 +24,20 @@
     </form>
   </header>
 
+  <section class="pipeline-panel" aria-labelledby="pipeline-title">
+    <div class="pipeline-intro">
+      <div class="eyebrow">{{ icon('workflow') }} Detection pipeline</div>
+      <h2 id="pipeline-title">From signal to <span class="accent-word">action</span>.</h2>
+      <p>Every record is normalized, evaluated and connected to evidence before it reaches your queue.</p>
+    </div>
+    <div class="pipeline" aria-label="Logs flow through Normalize, Rules, Alerts and Incidents">
+      {% for label,glyph in [('Logs','file-text'),('Normalize','settings'),('Rules','workflow'),('Alerts','bell-ring'),('Incidents','layers')] %}
+      <div class="pipeline-node"><span class="pipeline-icon">{{ icon(glyph) }}</span><strong>{{ label }}</strong><small>{{ 'ingest' if label == 'Logs' else 'stage ' ~ loop.index }}</small></div>
+      {% if not loop.last %}<span class="pipeline-arrow" aria-hidden="true">→</span>{% endif %}
+      {% endfor %}
+    </div>
+  </section>
+
   <div class="metrics">
     {% for key,label,glyph,note in [
       ('total','Security events','activity','In selected window'),
@@ -32,7 +46,7 @@
       ('sources','Log sources','database','Enabled sources')] %}
     <section class="metric metric-{{ key }}">
       <div><span class="metric-icon">{{ icon(glyph) }}</span><span>{{ label }}</span></div>
-      <strong>{{ '{:,}'.format(data[key]) }}</strong>
+      <strong data-count="{{ data[key] }}">{{ '{:,}'.format(data[key]) }}</strong>
       <small>{{ note }}</small>
       {% set spark = data.sparks['total' if key == 'total' else key] %}
       {% set spark_max = (spark|max) or 1 %}
